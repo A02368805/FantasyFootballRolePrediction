@@ -17,25 +17,27 @@ Working:
 - NLP text features and the first three traditional baselines (`--train-baselines`): play-by-play text windows,
   TF-IDF, a majority-class reference, and statistics-only / text-only / combined logistic regressions, evaluated on
   2024 validation (see "Phase 3" below).
-- Offline pytest suite (120 tests).
+- PyTorch neural networks (`--train-neural`): a statistics MLP, a text-embedding classifier and a two-branch
+  combined network, trained on 2022-2023 and evaluated on 2024 validation next to the baselines (see "Phase 4"
+  below).
+- Offline pytest suite (157 tests).
 
-**Not implemented yet:** the PyTorch neural networks (models 4 and 5) and the locked 2025 test evaluation.
-`neural_network.py` is a placeholder.
+**Not implemented yet:** the locked 2025 test evaluation (no model has been scored on 2025).
 
 ## Planned models
 
 1. Statistics-only ML baseline
 2. TF-IDF NLP-only baseline
 3. Combined statistics + TF-IDF baseline
-4. PyTorch neural network (structured features)
-5. Combined neural network (statistics + NLP)
+4. PyTorch neural network (structured features) - implemented (statistics MLP), plus a text-only neural network
+5. Combined neural network (statistics + NLP) - implemented (two-branch network)
 
 Evaluation: accuracy, precision, recall, macro F1, confusion matrices, player usage trends, and training
 curves, using a **chronological** split (no future-data leakage).
 
 ## Setup
 
-Requires Python 3.11 or newer.
+Requires Python 3.11 or newer. `torch` (in `requirements.txt`) is a large download; the standard macOS arm64 wheel includes Apple Silicon (MPS) support, and CPU works everywhere.
 
 ```bash
 python3 -m venv .venv
@@ -54,6 +56,9 @@ python main.py --prepare-data                    # 2022-2025 preparation pipelin
 python main.py --prepare-data --refresh-data     # same, ignoring cached Parquet (re-download)
 python main.py --train-baselines                 # play-by-play text + 4 baseline models (needs --prepare-data first)
 python main.py --train-baselines --refresh-data  # same, re-downloading play-by-play text
+python main.py --train-neural                    # 3 PyTorch networks (needs --prepare-data and --train-baselines first)
+python main.py --train-neural --device cpu --output-dir /tmp/ffrp_cpu_verify
+                                                 # CPU run into a scratch folder; primary outputs are never touched
 python -m pytest -q                              # offline tests (no internet needed)
 ```
 
@@ -347,6 +352,201 @@ results/graphs/baseline_validation_confusion_matrices.png
 results/graphs/baseline_validation_predicted_label_distribution.png
 ```
 
+## Phase 4: PyTorch neural networks
+
+`python main.py --train-neural` trains three networks on the **same** chronological data as the baselines
+(train 2022-2023, 2024 validation), compares them with the saved baseline results, and writes checkpoints, a JSON
+file and six graphs. The labels, splits and baseline results are untouched, and the **2025 test split is never
+loaded** (the code only reads `train` and `validation`; a test checks this).
+
+### Inputs, and how this comparison should be read
+
+Both text representations start from the **same cleaned text window** (`data/processed/text_*.parquet`: strict
+3-game past-only window, names masked, lowercase). They differ in the *feature representation*: TF-IDF builds a
+sparse bag of up to 5,000 unigrams and bigrams, while the neural text branch learns dense 128-dimensional word
+embeddings from unigrams and averages them. The neural-vs-TF-IDF comparison therefore tests
+**different modeling approaches** (fixed sparse features + a linear classifier versus learned embeddings + a
+non-linear network), not only different classification algorithms. Likewise, a logistic regression and an MLP on the
+same 11 statistics differ in capacity and training procedure, not just in the "algorithm".
+
+* **Statistics:** the existing 11 `FEATURE_COLUMNS`, median-imputed and standardized with parameters fit on the
+  **training rows only** (`StatsScaler`; checked against scikit-learn in the tests).
+* **Text:** lowercase alphabetic tokens (the same token pattern as TF-IDF, so digits/yardage are dropped here too,
+  deliberately, to keep the two text inputs comparable). The vocabulary comes from **training text only**
+  (`min_freq` 2 -> 367 tokens incl. `<pad>` and `<unk>`); anything unseen, including validation-only words, maps to
+  `<unk>` (0.20% of validation tokens). Windows are truncated to the **most recent 512 tokens** (the window is
+  oldest game first and ends with the current game; 2.7% of training windows are truncated) and right-padded with a
+  mask. Empty documents (124 train, 94 validation) are kept: they pool to a zero vector.
+* No player ids, game ids, labels, next-game values or audit columns are model inputs.
+
+### Architectures (`src/neural_network.py`)
+
+| Model | Layers |
+|---|---|
+| Statistics-only MLP | 11 -> Linear 64, ReLU, Dropout 0.2 -> Linear 32, ReLU -> Linear 3 |
+| Text-only NN | Embedding(V,128, padding 0) -> Dropout 0.2 -> **masked mean pooling** -> Linear 64, ReLU, Dropout 0.2 -> Linear 3 |
+| Combined NN | statistics branch 11 -> 64 -> 32 and text branch (embedding, masked mean, Linear 64) **concatenated (96)** -> Linear 32, ReLU, Dropout 0.2 -> Linear 3 |
+
+The combined model is a single network trained end to end with one loss, so gradients reach both branches; it is
+not an average of the two other models' predictions. The 128-d embedding and 64-unit layers are deliberately small
+for 5,497 training rows and a 367-token vocabulary; 512 tokens covers 97% of windows without truncation.
+
+### Training and selection
+
+* Cross-entropy loss (optionally class-weighted, `balanced` = n / (3 * class count) from the training labels),
+  Adam, weight decay 1e-4, mini-batches of 64, at most 150 epochs.
+* **Early stopping on validation loss** (patience 8; the weights of the best-validation-loss epoch are restored).
+  The validation loss uses the same class weights as training. Validation loss and macro F1 are logged each epoch.
+* A **small grid of 4 configurations per model** on the 2024 validation set: learning rate {1e-3, 3e-4} x class
+  weighting {none, balanced}; the one with the best validation macro F1 is kept (ties: lower learning rate, then no
+  class weights). 12 grid runs in total. Architecture, dropout, batch size and weight decay are fixed, not tuned.
+* **Seeds.** Seed 42 runs the grid and gives the saved checkpoint and the primary numbers. The selected
+  configuration is retrained with seeds 43 and 44 **only to measure stability**; the mean and sample standard
+  deviation (ddof = 1) over seeds 42, 43, 44 are reported next to the seed-42 numbers, and seeds are never used to
+  pick a model. No model is refit on train + validation.
+* **Checkpoint integrity.** Each saved checkpoint stores its metrics from the exact predictions of the CPU model
+  restored from the best weights. After saving, the checkpoint is **re-loaded** and its predictions and metrics
+  are recomputed; the run aborts if they differ (they matched for all three models).
+
+### Hardware, devices and reproducibility
+
+* Runs on CPU or Apple Silicon **MPS** (`--device auto|cpu|mps`; `auto` = MPS if available and passing a smoke test,
+  else CPU). No GPU is required; the whole experiment took about 11 minutes on MPS and about 17 minutes on CPU
+  (Apple Silicon laptop, `torch` 2.15; the CPU run shared the machine with another job, so its time is an upper bound).
+* If a run raises on MPS, **that run is discarded and restarted from scratch on the CPU with the same seed**;
+  training never changes device midway. Any such restart is recorded in `results/neural_results.json`
+  (none occurred).
+* Seeds are set for Python, NumPy and PyTorch (shuffling uses a seeded generator). **CPU runs are reproducible
+  for a fixed seed; MPS runs are not bit-for-bit reproducible**: `embedding` backward has no deterministic MPS
+  kernel (PyTorch warns about it). The effect is real: the same seed and configuration gave a macro F1 of 0.4012 in one MPS
+  execution and 0.4073 in another. See the CPU cross-check below.
+* A verification run must never overwrite the primary outputs: `--output-dir /some/scratch/path` redirects the
+  checkpoints, JSON and graphs, and paths that overlap `models/` or `results/` are refused.
+
+Reproduce:
+
+```bash
+pip install -r requirements.txt
+python main.py --prepare-data
+python main.py --train-baselines
+python main.py --train-neural                                                   # primary run
+python main.py --train-neural --device cpu --output-dir /tmp/ffrp_cpu_verify    # CPU cross-check, scratch outputs
+```
+
+### Results (validation, 2024; train 2022-2023; seed 42, MPS primary run)
+
+| Model | Accuracy | Macro F1 | Macro P | Macro R | F1 Dec / Stable / Inc | Increasing recall | Setting |
+|---|---|---|---|---|---|---|---|
+| Majority-class dummy | 0.6738 | 0.2684 | 0.2246 | 0.3333 | 0.000 / 0.805 / 0.000 | 0.000 | - |
+| Statistics-only LR | 0.5182 | 0.4234 | 0.4275 | 0.4597 | 0.364 / 0.662 / 0.243 | 0.253 | C=10, balanced |
+| Text-only LR (TF-IDF) | 0.5812 | 0.4223 | 0.4327 | 0.4381 | 0.335 / 0.732 / 0.200 | 0.154 | C=0.01, balanced |
+| Combined LR | 0.5207 | 0.4267 | 0.4336 | 0.4635 | 0.357 / 0.669 / 0.254 | 0.266 | C=0.01, balanced |
+| **Statistics-only MLP** | 0.4832 | 0.4168 | 0.4434 | 0.4865 | 0.389 / 0.611 / 0.250 | 0.264 | lr 3e-4, balanced, best epoch 44 |
+| **Text-only NN** | 0.4356 | 0.3683 | 0.4052 | 0.4338 | 0.338 / 0.566 / 0.202 | 0.196 | lr 3e-4, balanced, best epoch 70 |
+| **Combined NN** | 0.4678 | 0.4073 | 0.4488 | 0.4954 | 0.397 / 0.584 / 0.241 | 0.236 | lr 1e-3, balanced, best epoch 12 |
+
+Seed stability of the selected configurations (seeds 42 / 43 / 44, mean +/- std of validation macro F1):
+
+| Model | Macro F1 by seed | Mean +/- std | Accuracy mean +/- std | Increasing F1 mean +/- std | Increasing recall mean +/- std |
+|---|---|---|---|---|---|
+| Statistics-only MLP | 0.4168 / 0.4187 / 0.4179 | 0.4178 +/- 0.0009 | 0.4819 +/- 0.0039 | 0.2523 +/- 0.0065 | 0.2700 +/- 0.0128 |
+| Text-only NN | 0.3683 / 0.3904 / 0.3822 | 0.3803 +/- 0.0111 | 0.4450 +/- 0.0163 | 0.2275 +/- 0.0232 | 0.2665 +/- 0.0677 |
+| Combined NN | 0.4073 / 0.4045 / 0.4099 | 0.4072 +/- 0.0027 | 0.4678 +/- 0.0043 | 0.2410 +/- 0.0194 | 0.2546 +/- 0.0431 |
+
+Grid (validation macro F1, MPS): without class weights every network collapses toward the majority class (macro
+F1 0.27-0.31); class-balanced training is selected for all three. The grid, per-epoch histories and per-class
+precision/recall for every model are in `results/neural_results.json`.
+
+**CPU cross-check** (`--device cpu`, written to a scratch directory; same seeds and code):
+
+| Model | MPS macro F1 (seed 42) | CPU macro F1 (seed 42) | CPU mean +/- std (3 seeds) | CPU Increasing F1 / recall (seed 42) |
+|---|---|---|---|---|
+| Statistics-only MLP | 0.4168 | 0.4138 | 0.4158 +/- 0.0018 | 0.248 / 0.259 |
+| Text-only NN | 0.3683 | 0.3926 | 0.3884 +/- 0.0069 | 0.258 / 0.316 |
+| Combined NN | 0.4073 | 0.4159 | 0.4177 +/- 0.0022 | 0.281 / 0.361 |
+
+The selected hyperparameters are identical on both devices. Device-to-device differences are up to 0.024 macro F1
+(text-only), about twice the largest seed standard deviation (0.011), so differences below roughly 0.02 between
+single runs should not be interpreted.
+
+### Comparison with the traditional baselines
+
+**Player-clustered bootstrap.** A player contributes several player-weeks, so rows are not independent. The
+intervals below resample **whole players** (364 validation players, 1,000 resamples, paired, seed 42) and are
+wider than the earlier row-level bootstrap. Differences are "first minus second"; Δ macro F1 [95% CI]:
+
+| Comparison | MPS primary | CPU cross-check |
+|---|---|---|
+| Statistics MLP - Statistics LR | -0.0065 [-0.0228, +0.0092] | -0.0096 [-0.0263, +0.0067] |
+| Text NN - Text LR (TF-IDF) | -0.0540 [-0.0775, -0.0298] | -0.0297 [-0.0523, -0.0056] |
+| Combined NN - Combined LR | -0.0194 [-0.0373, -0.0013] | -0.0109 [-0.0274, +0.0044] |
+| Combined NN - Statistics MLP | -0.0095 [-0.0203, +0.0013] | +0.0021 [-0.0098, +0.0132] |
+| Combined NN - Text NN | +0.0390 [+0.0165, +0.0622] | +0.0233 [+0.0023, +0.0448] |
+| Combined LR - Statistics LR (reference) | +0.0034 [-0.0088, +0.0148] | (same models) |
+
+**Findings supported by the numbers:**
+
+* **No neural network beat its logistic-regression counterpart on macro F1.** The statistics MLP is statistically
+  indistinguishable from the statistics LR (CI includes 0 on both devices). The text-only network is clearly worse
+  than TF-IDF + LR on both devices (CIs exclude 0). The combined network is below the combined LR (excluded 0 on MPS,
+  included 0 on CPU). With about 5,500 training rows and noisy labels, the extra capacity of the networks
+  is not paid back.
+* **Adding text to the neural statistics model did not reliably help**: Combined NN - Statistics MLP is -0.0095 on
+  MPS and +0.0021 on CPU, both with CIs that include 0 (the same conclusion as for the logistic regressions).
+  The combined network clearly beats the text-only network, because statistics carry most of the signal.
+* **Accuracy** is lower for all networks (0.44-0.48) than for the logistic regressions (0.52-0.58) and the dummy
+  (0.67): class-balanced training trades accuracy for minority-class recall. Macro F1 is the primary metric.
+* **Increasing-class detection: no robust improvement.** Increasing is the hardest class for every model
+  (F1 0.20-0.28 across all models and both devices). On the primary MPS run Increasing F1 is 0.250 (statistics MLP), 0.202 (text NN) and 0.241
+  (combined NN) versus 0.243 / 0.200 / 0.254 for the matching logistic regressions, with clustered-bootstrap CIs
+  that include 0 for all three (+0.007, +0.002, -0.013). On the CPU cross-check the combined network reaches 0.281
+  Increasing F1 and 0.361 recall, and the text network's Increasing F1 is +0.058 [+0.014, +0.104] over TF-IDF, but this
+  does not appear on the MPS run, and the seed spread of Increasing recall is large (std up to 0.087). We therefore make **no claim** that the networks
+  detect Increasing roles better; the evidence is device- and seed-dependent. A decision on this needs the larger,
+  untouched test set.
+* The Decreasing class is recalled more often by most networks (0.50-0.80 recall over both devices) than by the LRs
+  (0.44-0.55) at the cost of Stable recall (0.44-0.49 versus 0.58-0.72 for the LRs), i.e. class weighting pushes the
+  networks toward predicting Decreasing.
+
+### Generated graphs and files
+
+```
+results/graphs/neural_loss_curves.png                 train vs validation loss per network
+results/graphs/neural_epoch_histories.png             validation macro F1 / accuracy per epoch
+results/graphs/neural_vs_baselines_macro_f1.png       macro F1, 4 baselines + 3 networks (error bars: std over 3 seeds)
+results/graphs/neural_vs_baselines_accuracy.png       accuracy, same models
+results/graphs/neural_confusion_matrices.png          confusion matrix per neural network
+results/graphs/neural_vs_baselines_per_class_f1.png   per-class F1, all 7 models
+results/neural_results.json                           settings, grid, seeds, metrics, comparisons, checks
+models/neural_{stats,text,combined}.pt                self-contained checkpoints (weights, config, vocabulary / scaler, label order)
+models/neural_{stats,text,combined}_meta.json         human-readable checkpoint summary
+```
+
+A checkpoint loads without retraining and contains its own training-fit preprocessing:
+
+```python
+from src.neural_network import load_checkpoint
+model = load_checkpoint("models/neural_combined.pt")          # weights_only=True load
+labels = model.predict_labels(df)   # df needs the 11 feature columns and a "text" column; returns Decreasing/Stable/Increasing
+```
+
+`models/` and `*.pt` are git-ignored, so regenerate them with `--train-neural`.
+
+### Limitations
+
+* Validation data is used for early stopping **and** for choosing among 4 configurations per model, so the reported
+  validation scores are optimistic; the 2025 test split has not been used and is reserved for one final evaluation.
+* One chronological split (a single validation season) and noisy, imbalanced experimental labels; differences below
+  about 0.02 macro F1 are within seed, device and bootstrap noise.
+* MPS training is not bit-reproducible; use `--device cpu` for exactly repeatable numbers. Results above are
+  for the MPS primary run, and the CPU cross-check shows differences of up to 0.024 macro F1 for the same seeds.
+* The text branch sees unigrams only, no word order, and no numbers (see above); the embeddings are trained from
+  scratch on 5,497 documents (no pretrained vectors). The text and statistics inputs overlap because they describe the
+  same plays.
+* Only learning rate and class weighting were searched; architecture, dropout, batch size, weight decay, vocabulary
+  size and sequence length are fixed, so these results do not show that no neural architecture could help.
+* Seed variation was measured for the selected configuration only (3 seeds).
+
 ## Layout
 
 ```
@@ -358,12 +558,14 @@ src/
   feature_engineering.py rolling features, column groups, leakage checks
   text_features.py       play-by-play text: cleaning, name masking, player-game documents, 3-game windows, TF-IDF
   models.py              dummy / stats / text / combined logistic-regression pipelines, validation tuning
-  neural_network.py      (placeholder) PyTorch models
-  evaluation.py          accuracy, macro P/R/F1, per-class metrics, confusion matrices, paired bootstrap
+  neural_network.py      PyTorch: device/seeds, train-only scaler + vocabulary, 3 networks, training loop, checkpoints
+  neural_experiment.py   --train-neural orchestration: grid, seeds, comparison with baselines, bootstrap, graphs, JSON
+  evaluation.py          accuracy, macro P/R/F1, per-class metrics, confusion matrices, paired + player-clustered bootstrap
   visualization.py       charts
-models/              saved models, baseline_*.joblib (git-ignored)
+models/              saved models: baseline_*.joblib, neural_*.pt + neural_*_meta.json (git-ignored)
 results/graphs/      generated charts
 results/baseline_results.json   settings, tuning grids, metrics, coverage, audits of the last --train-baselines run
+results/neural_results.json     settings, grids, seeds, metrics, comparisons and checks of the last --train-neural run
 tests/               pytest tests (synthetic fixtures live in tests/synthetic.py, unit tests only)
 main.py              command-line entry point
 ```

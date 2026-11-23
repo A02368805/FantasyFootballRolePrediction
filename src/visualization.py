@@ -328,3 +328,113 @@ def plot_predicted_label_distribution(
     ax.legend(fontsize=8)
     ax.margins(y=0.12)
     return _save(fig, output_path)
+
+
+# ---------------------------------------------------------------------------
+# Phase 4: neural network graphs (actual results only)
+# ---------------------------------------------------------------------------
+
+NEURAL_LOSS_CURVES_PATH = GRAPHS_DIR / "neural_loss_curves.png"
+NEURAL_EPOCH_HISTORIES_PATH = GRAPHS_DIR / "neural_epoch_histories.png"
+NEURAL_MACRO_F1_PATH = GRAPHS_DIR / "neural_vs_baselines_macro_f1.png"
+NEURAL_ACCURACY_PATH = GRAPHS_DIR / "neural_vs_baselines_accuracy.png"
+NEURAL_CONFUSION_PATH = GRAPHS_DIR / "neural_confusion_matrices.png"
+NEURAL_PER_CLASS_F1_PATH = GRAPHS_DIR / "neural_vs_baselines_per_class_f1.png"
+
+_NN_COLORS = ["#9e9e9e", "#1f77b4", "#ff7f0e", "#2ca02c", "#9467bd", "#d62728", "#8c564b"]
+
+
+def plot_neural_loss_curves(histories: dict[str, list[dict]], output_path: Path = NEURAL_LOSS_CURVES_PATH) -> Path:
+    """Train vs validation loss per epoch for each neural network; marks the early-stopping epoch.
+
+    Train loss is the running average during training (dropout on); validation loss is evaluated
+    in eval mode with the same class weights as training.
+    """
+    sns.set_theme(style="whitegrid")
+    fig, axes = plt.subplots(1, len(histories), figsize=(5.4 * len(histories), 4.6), squeeze=False)
+    for ax, (name, hist) in zip(axes[0], histories.items()):
+        ep = [h["epoch"] for h in hist]
+        ax.plot(ep, [h["train_loss"] for h in hist], label="Training loss", color="#1f77b4")
+        ax.plot(ep, [h["val_loss"] for h in hist], label="Validation loss", color="#d62728")
+        best = min(hist, key=lambda h: h["val_loss"])
+        ax.axvline(best["epoch"], color="#555555", linestyle="--", linewidth=1, label=f"best epoch {best['epoch']}")
+        ax.set_title(name, fontsize=11)
+        ax.set_xlabel("Epoch")
+        ax.set_ylabel("Cross-entropy loss")
+        ax.legend(fontsize=8)
+    fig.suptitle("Neural network training and validation loss (seed 42, selected configuration)", fontsize=13)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    return _save(fig, output_path)
+
+
+def plot_neural_epoch_histories(histories: dict[str, list[dict]], output_path: Path = NEURAL_EPOCH_HISTORIES_PATH) -> Path:
+    """Validation macro F1 and accuracy per training epoch for each neural network."""
+    sns.set_theme(style="whitegrid")
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
+    for (key, label), ax in zip((("val_macro_f1", "Validation macro F1"), ("val_accuracy", "Validation accuracy")), axes):
+        for (name, hist), color in zip(histories.items(), _NN_COLORS[1:]):
+            ep = [h["epoch"] for h in hist]
+            ax.plot(ep, [h[key] for h in hist], label=name, color=color)
+            best = min(hist, key=lambda h: h["val_loss"])
+            ax.scatter([best["epoch"]], [best[key]], color=color, s=45, zorder=3, edgecolor="black")
+        ax.set_xlabel("Epoch")
+        ax.set_ylabel(label)
+        ax.set_title(label + " by epoch")
+        ax.legend(fontsize=8)
+    fig.suptitle("Training epoch histories (dots = early-stopping epoch, chosen by validation loss)", fontsize=12)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    return _save(fig, output_path)
+
+
+def plot_comparison_bars(
+    results: dict[str, dict],
+    metric: str,
+    ylabel: str,
+    title: str,
+    output_path: Path,
+    errors: dict[str, float] | None = None,
+) -> Path:
+    """Bar chart of one overall metric across traditional and neural models.
+
+    ``errors`` optionally maps model name -> standard deviation across seeds (drawn as error bars).
+    """
+    names = list(results)
+    values = [results[n][metric] for n in names]
+    sns.set_theme(style="whitegrid")
+    fig, ax = plt.subplots(figsize=(13, 6))
+    bars = ax.bar(range(len(names)), values, color=_NN_COLORS[: len(names)])
+    for i, (bar, n) in enumerate(zip(bars, names)):
+        if errors and n in errors:
+            ax.errorbar(i, values[i], yerr=errors[n], color="black", capsize=4, linewidth=1.2)
+        ax.text(bar.get_x() + bar.get_width() / 2, values[i] + (errors.get(n, 0) if errors else 0), f"{values[i]:.3f}",
+                ha="center", va="bottom", fontsize=9)
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels([n.replace(" (", "\n(") for n in names], fontsize=8)
+    ax.set_xlabel("Model")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.set_ylim(0, min(1.0, max(values) * 1.2 + 0.02))
+    return _save(fig, output_path)
+
+
+def plot_per_class_f1_comparison(results: dict[str, dict], output_path: Path = NEURAL_PER_CLASS_F1_PATH) -> Path:
+    """Grouped bars of per-class F1 for every model (classes on the x-axis)."""
+    names = list(results)
+    labels = results[names[0]]["labels"]
+    sns.set_theme(style="whitegrid")
+    fig, ax = plt.subplots(figsize=(13, 6))
+    width = 0.8 / len(names)
+    for i, (n, color) in enumerate(zip(names, _NN_COLORS)):
+        vals = [results[n]["per_class"][lab]["f1"] for lab in labels]
+        xs = [j + (i - (len(names) - 1) / 2) * width for j in range(len(labels))]
+        bars = ax.bar(xs, vals, width=width, label=n, color=color)
+        for bar, v in zip(bars, vals):
+            ax.text(bar.get_x() + bar.get_width() / 2, v, f"{v:.2f}", ha="center", va="bottom", fontsize=7)
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels)
+    ax.set_xlabel("Class")
+    ax.set_ylabel("F1 score")
+    ax.set_title("Per-class F1 on validation (2024), traditional vs neural models")
+    ax.legend(fontsize=8, ncol=2)
+    ax.margins(y=0.12)
+    return _save(fig, output_path)

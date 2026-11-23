@@ -127,3 +127,74 @@ def paired_bootstrap_macro_f1(
         "n_boot": n_boot,
         "seed": seed,
     }
+
+
+def _f1_vector_from_confusion(cm: np.ndarray) -> np.ndarray:
+    """Per-class F1 from a confusion matrix (rows true, columns predicted)."""
+    tp = np.diag(cm).astype(float)
+    pred = cm.sum(axis=0).astype(float)
+    true = cm.sum(axis=1).astype(float)
+    precision = np.divide(tp, pred, out=np.zeros_like(tp), where=pred > 0)
+    recall = np.divide(tp, true, out=np.zeros_like(tp), where=true > 0)
+    denom = precision + recall
+    return np.divide(2 * precision * recall, denom, out=np.zeros_like(tp), where=denom > 0)
+
+
+def clustered_bootstrap_difference(
+    y_true: Sequence[str],
+    pred_a: Sequence[str],
+    pred_b: Sequence[str],
+    groups: Sequence,
+    labels: Sequence[str] = LABELS,
+    n_boot: int = 1000,
+    seed: int = 42,
+) -> dict:
+    """Player-clustered paired bootstrap of ``metric(a) - metric(b)``.
+
+    Several player-week rows belong to the same player, so rows are not independent.
+    Whole clusters (``groups``, e.g. ``player_id``) are resampled with replacement and
+    all of a cluster's rows are kept together; both models see the same resample.
+    Returns the point difference, 95% percentile interval, and the share of resamples
+    where ``a`` is better, for macro F1 and for each class's F1.
+    """
+    labels = list(labels)
+    k = len(labels)
+    index = {lab: i for i, lab in enumerate(labels)}
+    yt = np.array([index[v] for v in y_true])
+    ya = np.array([index[v] for v in pred_a])
+    yb = np.array([index[v] for v in pred_b])
+    uniq, gid = np.unique(np.asarray(groups).astype(str), return_inverse=True)
+    g = len(uniq)
+
+    def per_group_cm(pred):
+        flat = gid * (k * k) + yt * k + pred
+        return np.bincount(flat, minlength=g * k * k).reshape(g, k, k)
+
+    cm_a, cm_b = per_group_cm(ya), per_group_cm(yb)
+    stats = ["macro_f1"] + [f"f1_{lab}" for lab in labels]
+
+    def summarize(cma, cmb):
+        fa, fb = _f1_vector_from_confusion(cma), _f1_vector_from_confusion(cmb)
+        return np.concatenate([[fa.mean() - fb.mean()], fa - fb])
+
+    point = summarize(cm_a.sum(0), cm_b.sum(0))
+    rng = np.random.default_rng(seed)
+    diffs = np.empty((n_boot, len(stats)))
+    for b in range(n_boot):
+        pick = rng.integers(0, g, g)
+        diffs[b] = summarize(cm_a[pick].sum(0), cm_b[pick].sum(0))
+    return {
+        "clusters": int(g),
+        "rows": int(len(yt)),
+        "n_boot": n_boot,
+        "seed": seed,
+        "metrics": {
+            s: {
+                "point_difference": float(point[i]),
+                "ci95_low": float(np.percentile(diffs[:, i], 2.5)),
+                "ci95_high": float(np.percentile(diffs[:, i], 97.5)),
+                "share_resamples_a_better": float(np.mean(diffs[:, i] > 0)),
+            }
+            for i, s in enumerate(stats)
+        },
+    }

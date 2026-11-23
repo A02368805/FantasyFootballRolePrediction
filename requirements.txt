@@ -17,4 +17,6 @@ seaborn>=0.13.0
 # Testing
 pytest>=8.0.0
 
-# PyTorch will be added when the neural network models are implemented.
+# Neural networks (Phase 4). The standard macOS arm64 wheel for Python 3.11 includes
+# Apple Silicon (MPS) support; CPU works everywhere.
+torch>=2.2,<3

@@ -430,6 +430,25 @@ def build_parser() -> argparse.ArgumentParser:
         "text-only and combined logistic regression baselines (train 2022-2023, validate 2024).",
     )
     parser.add_argument(
+        "--train-neural",
+        action="store_true",
+        help="Train and evaluate the three PyTorch networks (statistics MLP, text embedding classifier, "
+        "combined two-branch network) on 2022-2023 / 2024 validation. Run --train-baselines first.",
+    )
+    parser.add_argument(
+        "--device",
+        choices=["auto", "cpu", "mps"],
+        default="auto",
+        help="With --train-neural: auto = Apple MPS if available, else CPU. A run that fails on MPS "
+        "is restarted cleanly on CPU.",
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=None,
+        help="With --train-neural: write models/results/graphs under this scratch directory instead of "
+        "the project's primary locations (use for CPU verification runs; the primary outputs are never touched).",
+    )
+    parser.add_argument(
         "--refresh-data",
         action="store_true",
         help="With --prepare-data / --train-baselines: ignore cached Parquet files and download again.",
@@ -451,6 +470,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.train_baselines:
         ran = True
         status = train_baselines(refresh=args.refresh_data) or status
+    if args.train_neural:
+        ran = True
+        from src.neural_experiment import main_neural  # imported lazily: torch is only needed here
+
+        status = main_neural(device=args.device, output_dir=args.output_dir) or status
     if not ran:
         parser.print_help()
     return status
