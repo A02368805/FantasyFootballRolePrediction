@@ -1,0 +1,1159 @@
+{
+  "reference_model": "Combined LR (stats+TF-IDF)",
+  "pool_size": 829,
+  "pool_rule": "non-empty text window and avg3_opportunities >= 8.0",
+  "seed": 42,
+  "ranking": "sha256(f'{seed}|{player_id}|{game_id}') ascending within each cell; distinct players",
+  "cells": [
+    {
+      "actual_label": "Decreasing",
+      "reference_model_prediction": "correct",
+      "qualifying_rows": 163,
+      "requested": 2,
+      "selected": 2,
+      "shortfall": 0
+    },
+    {
+      "actual_label": "Decreasing",
+      "reference_model_prediction": "incorrect",
+      "qualifying_rows": 43,
+      "requested": 2,
+      "selected": 2,
+      "shortfall": 0
+    },
+    {
+      "actual_label": "Stable",
+      "reference_model_prediction": "correct",
+      "qualifying_rows": 0,
+      "requested": 2,
+      "selected": 0,
+      "shortfall": 2
+    },
+    {
+      "actual_label": "Stable",
+      "reference_model_prediction": "incorrect",
+      "qualifying_rows": 491,
+      "requested": 2,
+      "selected": 2,
+      "shortfall": 0
+    },
+    {
+      "actual_label": "Increasing",
+      "reference_model_prediction": "correct",
+      "qualifying_rows": 49,
+      "requested": 2,
+      "selected": 2,
+      "shortfall": 0
+    },
+    {
+      "actual_label": "Increasing",
+      "reference_model_prediction": "incorrect",
+      "qualifying_rows": 83,
+      "requested": 2,
+      "selected": 2,
+      "shortfall": 0
+    }
+  ],
+  "shortfalls": [
+    {
+      "actual_label": "Stable",
+      "reference_model_prediction": "correct",
+      "qualifying_rows": 0,
+      "requested": 2,
+      "selected": 0,
+      "shortfall": 2
+    }
+  ],
+  "examples": [
+    {
+      "selection_cell": {
+        "actual_label": "Decreasing",
+        "reference_model_prediction": "correct"
+      },
+      "selection_rank": "01800b70ba94cabf4bd3e83be808dde2442c665d7d32002970cae3435dd858da",
+      "player_id": "00-0040129",
+      "player_name": "Emeka Egbuka",
+      "position": "WR",
+      "team": "TB",
+      "season": 2025,
+      "week": 5,
+      "game_id": "2025_05_TB_SEA",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 3,
+          "game_id": "2025_03_NYJ_TB",
+          "carries": 0,
+          "targets": 8,
+          "opportunities": 8
+        },
+        {
+          "week": 4,
+          "game_id": "2025_04_PHI_TB",
+          "carries": 1,
+          "targets": 10,
+          "opportunities": 11
+        },
+        {
+          "week": 5,
+          "game_id": "2025_05_TB_SEA",
+          "carries": 0,
+          "targets": 7,
+          "opportunities": 7
+        }
+      ],
+      "avg3_opportunities": 8.666666666666666,
+      "role_threshold": 3.0,
+      "next_game_id": "2025_06_SF_TB",
+      "next_game_week": 6,
+      "actual_next_game_opportunities": 4,
+      "actual_label": "Decreasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.44596429933145737,
+            "Stable": 0.3070702553732601,
+            "Increasing": 0.24696544529528247
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.32182161717233965,
+            "Stable": 0.36111180420059025,
+            "Increasing": 0.31706657862707016
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.4555107976027698,
+            "Stable": 0.2931989094581658,
+            "Increasing": 0.2512902929390645
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.41741880774497986,
+            "Stable": 0.29133379459381104,
+            "Increasing": 0.29124733805656433
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.3631511330604553,
+            "Stable": 0.3188331127166748,
+            "Increasing": 0.3180157542228699
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.4558371603488922,
+            "Stable": 0.2941270172595978,
+            "Increasing": 0.2500358521938324
+          }
+        }
+      },
+      "text_excerpt": "...hdown two-point conversion attempt pass to is complete attempt succeeds pass deep right to to tb 44 for 19 yards shotgun pass deep left to to sea 2 for 57 yards shotgun pass short middle to to sea 45 for 25 yards injury update has returned to the game shotgun pass short left to to sea 11 for 9 yards"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Decreasing",
+        "reference_model_prediction": "correct"
+      },
+      "selection_rank": "056386ac49f4721ce9ac3390d8a41640eb3cc80f3aeb9b8096562cb9e31391d2",
+      "player_id": "00-0033280",
+      "player_name": "Christian McCaffrey",
+      "position": "RB",
+      "team": "SF",
+      "season": 2025,
+      "week": 7,
+      "game_id": "2025_07_ATL_SF",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 5,
+          "game_id": "2025_05_SF_LA",
+          "carries": 22,
+          "targets": 9,
+          "opportunities": 31
+        },
+        {
+          "week": 6,
+          "game_id": "2025_06_SF_TB",
+          "carries": 17,
+          "targets": 8,
+          "opportunities": 25
+        },
+        {
+          "week": 7,
+          "game_id": "2025_07_ATL_SF",
+          "carries": 24,
+          "targets": 8,
+          "opportunities": 32
+        }
+      ],
+      "avg3_opportunities": 29.333333333333332,
+      "role_threshold": 8.799999999999999,
+      "next_game_id": "2025_08_SF_HOU",
+      "next_game_week": 8,
+      "actual_next_game_opportunities": 14,
+      "actual_label": "Decreasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.7952788495533005,
+            "Stable": 0.0512056235663637,
+            "Increasing": 0.15351552688033582
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.38370985493163684,
+            "Stable": 0.26639758878089287,
+            "Increasing": 0.34989255628747035
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.815501962328842,
+            "Stable": 0.05665345926349096,
+            "Increasing": 0.127844578407667
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.5053028464317322,
+            "Stable": 0.33835211396217346,
+            "Increasing": 0.15634511411190033
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.4413047730922699,
+            "Stable": 0.1904238760471344,
+            "Increasing": 0.3682713508605957
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.5586498379707336,
+            "Stable": 0.2887144982814789,
+            "Increasing": 0.15263575315475464
+          }
+        }
+      },
+      "text_excerpt": "...ight guard to sf 30 for 2 yards pass short right to to sf 45 for 9 yards shotgun right guard to atl 42 for 10 yards right end to atl 16 for 2 yards left end to atl 21 for -5 yards shotgun pass short left to to atl 4 for 17 yards right tackle for 4 yards touchdown up the middle to atl 30 for 15 yards"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Decreasing",
+        "reference_model_prediction": "incorrect"
+      },
+      "selection_rank": "073bd31950392f211c1e7dfe9b5cbd547bff4658b766135b6f1753c5eeac5516",
+      "player_id": "00-0038797",
+      "player_name": "Emanuel Wilson",
+      "position": "RB",
+      "team": "GB",
+      "season": 2025,
+      "week": 9,
+      "game_id": "2025_09_CAR_GB",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 7,
+          "game_id": "2025_07_GB_ARI",
+          "carries": 6,
+          "targets": 1,
+          "opportunities": 7
+        },
+        {
+          "week": 8,
+          "game_id": "2025_08_GB_PIT",
+          "carries": 11,
+          "targets": 4,
+          "opportunities": 15
+        },
+        {
+          "week": 9,
+          "game_id": "2025_09_CAR_GB",
+          "carries": 6,
+          "targets": 2,
+          "opportunities": 8
+        }
+      ],
+      "avg3_opportunities": 10.0,
+      "role_threshold": 3.0,
+      "next_game_id": "2025_10_PHI_GB",
+      "next_game_week": 10,
+      "actual_next_game_opportunities": 2,
+      "actual_label": "Decreasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.3435099317134422,
+            "Stable": 0.3224430723678955,
+            "Increasing": 0.3340469959186624
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.36473658135584996,
+            "Stable": 0.2818878214020735,
+            "Increasing": 0.3533755972420765
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Increasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.34454386822261857,
+            "Stable": 0.3041574752573369,
+            "Increasing": 0.3512986565200445
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.4516056776046753,
+            "Stable": 0.14959457516670227,
+            "Increasing": 0.39879974722862244
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.4146881401538849,
+            "Stable": 0.21371355652809143,
+            "Increasing": 0.37159833312034607
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.48281487822532654,
+            "Stable": 0.15450793504714966,
+            "Increasing": 0.3626772165298462
+          }
+        }
+      },
+      "text_excerpt": "...4 for 1 yard shotgun pass incomplete short right to right tackle to gb 14 for 3 yards shotgun up the middle to car 13 for 2 yards shotgun left end to car 13 for -5 yards no huddle shotgun right guard to car 13 for 5 yards no huddle shotgun right guard to car 3 for 4 yards was injured during the play"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Decreasing",
+        "reference_model_prediction": "incorrect"
+      },
+      "selection_rank": "090e1374d3272bb46f7636859b34d3b1e83dc1b5ab4ebfcfe7b760468c0199c8",
+      "player_id": "00-0037263",
+      "player_name": "Tyler Allgeier",
+      "position": "RB",
+      "team": "ATL",
+      "season": 2025,
+      "week": 7,
+      "game_id": "2025_07_ATL_SF",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 4,
+          "game_id": "2025_04_WAS_ATL",
+          "carries": 16,
+          "targets": 0,
+          "opportunities": 16
+        },
+        {
+          "week": 6,
+          "game_id": "2025_06_BUF_ATL",
+          "carries": 10,
+          "targets": 1,
+          "opportunities": 11
+        },
+        {
+          "week": 7,
+          "game_id": "2025_07_ATL_SF",
+          "carries": 4,
+          "targets": 0,
+          "opportunities": 4
+        }
+      ],
+      "avg3_opportunities": 10.333333333333334,
+      "role_threshold": 3.1,
+      "next_game_id": "2025_08_MIA_ATL",
+      "next_game_week": 8,
+      "actual_next_game_opportunities": 6,
+      "actual_label": "Decreasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.31002573282704243,
+            "Stable": 0.3599756418682652,
+            "Increasing": 0.3299986253046924
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.3800912119187601,
+            "Stable": 0.2522592173982468,
+            "Increasing": 0.36764957068299314
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Increasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3070234744799689,
+            "Stable": 0.3148966272553925,
+            "Increasing": 0.37807989826463845
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.5896775722503662,
+            "Stable": 0.11987989395856857,
+            "Increasing": 0.290442556142807
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.425636351108551,
+            "Stable": 0.15911971032619476,
+            "Increasing": 0.415243923664093
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.6335575580596924,
+            "Stable": 0.11001815646886826,
+            "Increasing": 0.2564242482185364
+          }
+        }
+      },
+      "text_excerpt": "...uf 13 for -4 yards shotgun right guard to buf 15 for -2 yards shotgun up the middle to buf 15 for no gain up the middle to sf 21 for 3 yards shotgun left end pushed ob at sf 35 for 4 yards shotgun left guard to atl 24 for 7 yards shotgun up the middle to sf 42 for 2 yards was injured during the play"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Stable",
+        "reference_model_prediction": "incorrect"
+      },
+      "selection_rank": "0055105aaa0fa1f634b7ded9e0bad7f5d7fe338c23946e53bc443b4325461a00",
+      "player_id": "00-0036875",
+      "player_name": "Rhamondre Stevenson",
+      "position": "RB",
+      "team": "NE",
+      "season": 2025,
+      "week": 17,
+      "game_id": "2025_17_NE_NYJ",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 15,
+          "game_id": "2025_15_BUF_NE",
+          "carries": 6,
+          "targets": 3,
+          "opportunities": 9
+        },
+        {
+          "week": 16,
+          "game_id": "2025_16_NE_BAL",
+          "carries": 8,
+          "targets": 3,
+          "opportunities": 11
+        },
+        {
+          "week": 17,
+          "game_id": "2025_17_NE_NYJ",
+          "carries": 8,
+          "targets": 5,
+          "opportunities": 13
+        }
+      ],
+      "avg3_opportunities": 11.0,
+      "role_threshold": 3.3,
+      "next_game_id": "2025_18_MIA_NE",
+      "next_game_week": 18,
+      "actual_next_game_opportunities": 9,
+      "actual_label": "Stable",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Increasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.2442516517867344,
+            "Stable": 0.27403952772623386,
+            "Increasing": 0.4817088204870317
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3616212618693608,
+            "Stable": 0.2915928650371507,
+            "Increasing": 0.3467858730934886
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Increasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.31432339212269816,
+            "Stable": 0.26510622041641746,
+            "Increasing": 0.4205703874608844
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Increasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3151477575302124,
+            "Stable": 0.2615067958831787,
+            "Increasing": 0.4233454465866089
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3818387985229492,
+            "Stable": 0.2584075629711151,
+            "Increasing": 0.35975366830825806
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Increasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.37588855624198914,
+            "Stable": 0.24221326410770416,
+            "Increasing": 0.3818981349468231
+          }
+        }
+      },
+      "text_excerpt": "...middle to nyj 20 for -1 yards reported in as eligible right guard to ne 13 for 4 yards shotgun pass short middle to to ne 35 for 7 yards shotgun pass short right to ran ob at ne 42 for 7 yards shotgun pass short left to pushed ob at nyj 10 for 17 yards shotgun pass short left to to ne 30 for 2 yards"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Stable",
+        "reference_model_prediction": "incorrect"
+      },
+      "selection_rank": "007f72c2af3e88e15d6a66fd6a1a5bb7e13217df5fda4c3bf2f5ac04c4040274",
+      "player_id": "00-0037240",
+      "player_name": "Jameson Williams",
+      "position": "WR",
+      "team": "DET",
+      "season": 2025,
+      "week": 15,
+      "game_id": "2025_15_DET_LA",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 13,
+          "game_id": "2025_13_GB_DET",
+          "carries": 1,
+          "targets": 10,
+          "opportunities": 11
+        },
+        {
+          "week": 14,
+          "game_id": "2025_14_DAL_DET",
+          "carries": 1,
+          "targets": 9,
+          "opportunities": 10
+        },
+        {
+          "week": 15,
+          "game_id": "2025_15_DET_LA",
+          "carries": 0,
+          "targets": 10,
+          "opportunities": 10
+        }
+      ],
+      "avg3_opportunities": 10.333333333333334,
+      "role_threshold": 3.1,
+      "next_game_id": "2025_16_PIT_DET",
+      "next_game_week": 16,
+      "actual_next_game_opportunities": 9,
+      "actual_label": "Stable",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.5459866475508264,
+            "Stable": 0.2591857505049534,
+            "Increasing": 0.19482760194422027
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Stable",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.33681315998192213,
+            "Stable": 0.34001745452294563,
+            "Increasing": 0.3231693854951322
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.5587459049362304,
+            "Stable": 0.23479281203550487,
+            "Increasing": 0.20646128302826472
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.48522356152534485,
+            "Stable": 0.2934383749961853,
+            "Increasing": 0.22133803367614746
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.39973345398902893,
+            "Stable": 0.27610811591148376,
+            "Increasing": 0.3241584897041321
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.5063782334327698,
+            "Stable": 0.2832922041416168,
+            "Increasing": 0.21032953262329102
+          }
+        }
+      },
+      "text_excerpt": "... incomplete deep middle to shotgun pass short right to to det 38 for 1 yard no huddle shotgun pass incomplete short middle to shotgun pass short middle to to la 33 for 17 yards no huddle shotgun pass deep right to pushed ob at la 17 for 16 yards reported in as eligible pass incomplete short right to"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Increasing",
+        "reference_model_prediction": "correct"
+      },
+      "selection_rank": "0133fccb93fae2c07c79e56e451b519ac9d2b2c5cf49e1f78cd667740f860431",
+      "player_id": "00-0033923",
+      "player_name": "Kareem Hunt",
+      "position": "RB",
+      "team": "KC",
+      "season": 2025,
+      "week": 3,
+      "game_id": "2025_03_KC_NYG",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 1,
+          "game_id": "2025_01_KC_LAC",
+          "carries": 5,
+          "targets": 3,
+          "opportunities": 8
+        },
+        {
+          "week": 2,
+          "game_id": "2025_02_PHI_KC",
+          "carries": 8,
+          "targets": 1,
+          "opportunities": 9
+        },
+        {
+          "week": 3,
+          "game_id": "2025_03_KC_NYG",
+          "carries": 10,
+          "targets": 1,
+          "opportunities": 11
+        }
+      ],
+      "avg3_opportunities": 9.333333333333334,
+      "role_threshold": 3.0,
+      "next_game_id": "2025_04_BAL_KC",
+      "next_game_week": 4,
+      "actual_next_game_opportunities": 14,
+      "actual_label": "Increasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.2462022706479338,
+            "Stable": 0.3351168365297942,
+            "Increasing": 0.418680892822272
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.36127111956443186,
+            "Stable": 0.2815809919481326,
+            "Increasing": 0.3571478884874355
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.25332964450534146,
+            "Stable": 0.3193153847933028,
+            "Increasing": 0.42735497070135575
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.3784031569957733,
+            "Stable": 0.1450083702802658,
+            "Increasing": 0.4765883982181549
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.42506757378578186,
+            "Stable": 0.1935623437166214,
+            "Increasing": 0.38137006759643555
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.4246307611465454,
+            "Stable": 0.15836811065673828,
+            "Increasing": 0.4170010983943939
+          }
+        }
+      },
+      "text_excerpt": "...hotgun right end to kc 40 for 3 yards shotgun left guard to kc 46 for 6 yards right guard for 1 yard touchdown penalty on unsportsmanlike conduct 15 yards enforced between downs shotgun reported in as eligible up the middle to kc 16 for 6 yards reported in as eligible left guard to kc 16 for no gain"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Increasing",
+        "reference_model_prediction": "correct"
+      },
+      "selection_rank": "030ccb8bbceb44736e4f1d1f75584aac2aaf7cab5055c3babe9e61ebd275f5c5",
+      "player_id": "00-0039040",
+      "player_name": "De'Von Achane",
+      "position": "RB",
+      "team": "MIA",
+      "season": 2025,
+      "week": 16,
+      "game_id": "2025_16_CIN_MIA",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 14,
+          "game_id": "2025_14_MIA_NYJ",
+          "carries": 7,
+          "targets": 1,
+          "opportunities": 8
+        },
+        {
+          "week": 15,
+          "game_id": "2025_15_MIA_PIT",
+          "carries": 12,
+          "targets": 6,
+          "opportunities": 18
+        },
+        {
+          "week": 16,
+          "game_id": "2025_16_CIN_MIA",
+          "carries": 15,
+          "targets": 3,
+          "opportunities": 18
+        }
+      ],
+      "avg3_opportunities": 14.666666666666666,
+      "role_threshold": 4.3999999999999995,
+      "next_game_id": "2025_17_TB_MIA",
+      "next_game_week": 17,
+      "actual_next_game_opportunities": 21,
+      "actual_label": "Increasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.2851060078381693,
+            "Stable": 0.22681923179185434,
+            "Increasing": 0.4880747603699763
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3762840316427883,
+            "Stable": 0.2721445825184968,
+            "Increasing": 0.3515713858387149
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.3581901070461053,
+            "Stable": 0.22602123183461073,
+            "Increasing": 0.4157886611192839
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.3419394791126251,
+            "Stable": 0.2648053467273712,
+            "Increasing": 0.39325517416000366
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.32508182525634766,
+            "Stable": 0.28313326835632324,
+            "Increasing": 0.3917848765850067
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3852584958076477,
+            "Stable": 0.2507258653640747,
+            "Increasing": 0.3640156686306
+          }
+        }
+      },
+      "text_excerpt": "...right end to mia 35 for 5 yards shotgun right end to mia 36 for 1 yard left tackle to mia 46 for 2 yards reported in as eligible right end to mia 36 for 6 yards shotgun pass short left to to mia 36 for 5 yards left tackle to mia 3 for no gain reported in as eligible right guard to mia 34 for 2 yards"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Increasing",
+        "reference_model_prediction": "incorrect"
+      },
+      "selection_rank": "00a367721718906bd0c2050e4867b64f3b438f9297c9c2795b1c15c7b66a411f",
+      "player_id": "00-0037239",
+      "player_name": "Chris Olave",
+      "position": "WR",
+      "team": "NO",
+      "season": 2025,
+      "week": 10,
+      "game_id": "2025_10_NO_CAR",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 8,
+          "game_id": "2025_08_TB_NO",
+          "carries": 1,
+          "targets": 12,
+          "opportunities": 13
+        },
+        {
+          "week": 9,
+          "game_id": "2025_09_NO_LA",
+          "carries": 0,
+          "targets": 4,
+          "opportunities": 4
+        },
+        {
+          "week": 10,
+          "game_id": "2025_10_NO_CAR",
+          "carries": 0,
+          "targets": 8,
+          "opportunities": 8
+        }
+      ],
+      "avg3_opportunities": 8.333333333333334,
+      "role_threshold": 3.0,
+      "next_game_id": "2025_12_ATL_NO",
+      "next_game_week": 12,
+      "actual_next_game_opportunities": 13,
+      "actual_label": "Increasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.4529161113720199,
+            "Stable": 0.2746956699153143,
+            "Increasing": 0.27238821871266566
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3396853847439236,
+            "Stable": 0.3405481932722097,
+            "Increasing": 0.3197664219838668
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.46128364223851315,
+            "Stable": 0.2676196773681413,
+            "Increasing": 0.2710966803933456
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.4679364562034607,
+            "Stable": 0.2750144600868225,
+            "Increasing": 0.2570490837097168
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.446076363325119,
+            "Stable": 0.25204598903656006,
+            "Increasing": 0.3018776476383209
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.45904797315597534,
+            "Stable": 0.28635311126708984,
+            "Increasing": 0.25459885597229004
+          }
+        }
+      },
+      "text_excerpt": "...to shotgun pass short left to to car 46 for 18 yards penalty on illegal use of hands declined shotgun pass short right to to car 41 for 5 yards shotgun pass short left to to car 33 for 5 yards shotgun pass short left to pushed ob at car 40 for 14 yards penalty on defensive pass interference declined"
+    },
+    {
+      "selection_cell": {
+        "actual_label": "Increasing",
+        "reference_model_prediction": "incorrect"
+      },
+      "selection_rank": "0a7652b4045f50a2993109f4ffc9ee7152095e04fe46de4284cebef9b76746f4",
+      "player_id": "00-0034844",
+      "player_name": "Saquon Barkley",
+      "position": "RB",
+      "team": "PHI",
+      "season": 2025,
+      "week": 10,
+      "game_id": "2025_10_PHI_GB",
+      "recent_games_oldest_to_current": [
+        {
+          "week": 7,
+          "game_id": "2025_07_PHI_MIN",
+          "carries": 18,
+          "targets": 1,
+          "opportunities": 19
+        },
+        {
+          "week": 8,
+          "game_id": "2025_08_NYG_PHI",
+          "carries": 14,
+          "targets": 5,
+          "opportunities": 19
+        },
+        {
+          "week": 10,
+          "game_id": "2025_10_PHI_GB",
+          "carries": 22,
+          "targets": 3,
+          "opportunities": 25
+        }
+      ],
+      "avg3_opportunities": 21.0,
+      "role_threshold": 6.3,
+      "next_game_id": "2025_11_DET_PHI",
+      "next_game_week": 11,
+      "actual_next_game_opportunities": 28,
+      "actual_label": "Increasing",
+      "predictions": {
+        "Majority-class dummy": {
+          "label": "Stable",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.0,
+            "Stable": 1.0,
+            "Increasing": 0.0
+          }
+        },
+        "Statistics-only LR": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.46072295859331397,
+            "Stable": 0.15442749059369554,
+            "Increasing": 0.3848495508129905
+          }
+        },
+        "Text-only LR (TF-IDF)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.3697593052674418,
+            "Stable": 0.2707530862559282,
+            "Increasing": 0.35948760847663
+          }
+        },
+        "Combined LR (stats+TF-IDF)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.4690095581727176,
+            "Stable": 0.17600622830605847,
+            "Increasing": 0.35498421352122395
+          }
+        },
+        "Statistics-only MLP": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.41127344965934753,
+            "Stable": 0.3083321452140808,
+            "Increasing": 0.28039446473121643
+          }
+        },
+        "Text-only NN (embeddings)": {
+          "label": "Increasing",
+          "correct": true,
+          "probabilities": {
+            "Decreasing": 0.3543476462364197,
+            "Stable": 0.25858041644096375,
+            "Increasing": 0.3870719373226166
+          }
+        },
+        "Combined NN (stats+text)": {
+          "label": "Decreasing",
+          "correct": false,
+          "probabilities": {
+            "Decreasing": 0.42949599027633667,
+            "Stable": 0.29465267062187195,
+            "Increasing": 0.2758513391017914
+          }
+        }
+      },
+      "text_excerpt": "... eligible left tackle to 50 for 5 yards up the middle to gb 45 for 5 yards reported in as eligible left guard to gb 43 for 2 yards reported in as eligible left guard to gb 37 for 2 yards reported in as eligible right tackle to gb 36 for 1 yard reported in as eligible right tackle to gb 35 for 1 yard"
+    }
+  ]
+}

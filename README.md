@@ -20,9 +20,12 @@ Working:
 - PyTorch neural networks (`--train-neural`): a statistics MLP, a text-embedding classifier and a two-branch
   combined network, trained on 2022-2023 and evaluated on 2024 validation next to the baselines (see "Phase 4"
   below).
-- Offline pytest suite (157 tests).
+- Final holdout evaluation (`--freeze-experiment`, `--evaluate-test`): the seven frozen models scored once on the
+  2025 test season, with a SHA-256 manifest, player-clustered bootstrap comparisons, graphs and real-player examples
+  for the live demo (see "Phase 5" below).
+- Offline pytest suite (212 tests).
 
-**Not implemented yet:** the locked 2025 test evaluation (no model has been scored on 2025).
+**Not implemented yet:** the live demo itself (its inputs are produced and documented in Phase 5).
 
 ## Planned models
 
@@ -59,6 +62,8 @@ python main.py --train-baselines --refresh-data  # same, re-downloading play-by-
 python main.py --train-neural                    # 3 PyTorch networks (needs --prepare-data and --train-baselines first)
 python main.py --train-neural --device cpu --output-dir /tmp/ffrp_cpu_verify
                                                  # CPU run into a scratch folder; primary outputs are never touched
+python main.py --freeze-experiment               # Phase 5: verify + hash the 7 saved models (never opens 2025 test files)
+python main.py --evaluate-test                   # Phase 5: ONE evaluation of the 7 frozen models on the 2025 test set
 python -m pytest -q                              # offline tests (no internet needed)
 ```
 
@@ -535,7 +540,8 @@ labels = model.predict_labels(df)   # df needs the 11 feature columns and a "tex
 ### Limitations
 
 * Validation data is used for early stopping **and** for choosing among 4 configurations per model, so the reported
-  validation scores are optimistic; the 2025 test split has not been used and is reserved for one final evaluation.
+  validation scores are optimistic; the 2025 test split was not used in this phase (it was evaluated once, afterwards,
+  in Phase 5).
 * One chronological split (a single validation season) and noisy, imbalanced experimental labels; differences below
   about 0.02 macro F1 are within seed, device and bootstrap noise.
 * MPS training is not bit-reproducible; use `--device cpu` for exactly repeatable numbers. Results above are
@@ -546,6 +552,199 @@ labels = model.predict_labels(df)   # df needs the 11 feature columns and a "tex
 * Only learning rate and class weighting were searched; architecture, dropout, batch size, weight decay, vocabulary
   size and sequence length are fixed, so these results do not show that no neural architecture could help.
 * Seed variation was measured for the selected configuration only (3 seeds).
+
+## Phase 5: final holdout evaluation (2025 test season)
+
+`python main.py --evaluate-test` scores the **seven frozen, saved models** on the 2025 test season exactly once.
+The 2025 data was not used to tune hyperparameters, change architectures, choose seeds or checkpoints, or pick a
+winner, and nothing is retrained.
+
+### Procedure and safeguards
+
+1. **Freeze (`--freeze-experiment`, never opens the test files).** `results/final_experiment_manifest.json` records the
+   seven models, the selected hyperparameters, feature columns (required vs optional), label mapping, seeds, split
+   definitions, Python/library versions, hardware, git commit and dirty flag, the SHA-256 of every model file and of
+   `baseline_results.json` / `neural_results.json`, and the SHA-256 of the source files. Before writing it, the code checks that:
+   saved models carry the configuration the stored results say was selected; every saved model **reproduces its stored
+   validation metrics exactly** (CPU); and every saved imputer/scaler/TF-IDF/vocabulary equals a fresh fit on the
+   training seasons only. The expected test size (2,889) is derived from `preparation_report.json` without reading the test files.
+2. **Test-data checks.** 2,889 rows, season 2025 only, no duplicate `(player_id, game_id)` keys, text file aligned
+   with the statistics file (same keys, same order), labels in `{Decreasing, Stable, Increasing}` with consistent ids,
+   `opportunities = carries + targets`, finite numbers, valid positions, `text_empty` consistent with the text, and
+   no audit/future columns among the features. **Missing optional statistics** (`target_share`, `avg3_receptions`,
+   `avg3_rushing_yards`, `avg3_receiving_yards`, `avg3_fantasy_points_ppr`) are allowed and imputed by the frozen
+   training-fitted imputers; **missing identifiers, labels, required counts or text, or structurally invalid inputs, are rejected**.
+   A deep audit also rebuilds the 2025 features, labels and 3-game text windows from the cached raw data (re-running
+   the truncation leakage tests, which include 2025) and requires the saved test files to be identical.
+3. **Inference.** One CPU pass over the seven saved models. While it runs, `fit`, `fit_transform`, optimizer steps and
+   `train_run` are patched to raise, and every model's weights and file hash are verified unchanged afterwards.
+   Only the 11 features and the text window reach the models; labels and audit columns do not.
+4. **Metrics and statistics.** Accuracy, macro and per-class precision/recall/F1, confusion matrices, actual vs
+   predicted distributions, validation-vs-test comparison, and **player-clustered paired bootstrap** (1,000 resamples,
+   seed 42, 382 test players) for six pre-registered comparisons. We say "the 95% interval includes/excludes 0"; no
+   multiple-comparison correction is applied.
+5. **Write-once results.** The SHA-256 of `test.parquet` and `text_test.parquet` (file bytes and table content) is
+   stored in `final_test_results.json`. Re-running verifies the manifest and recomputes the predictions; identical
+   predictions are reported as "reproduced" (history kept in `evaluation_history`); *different* predictions or test
+   files raise an error and never overwrite the earlier results.
+
+2025 test files: `test.parquet` SHA-256 `793739ef9d78a8c55ddf452f197e2aecc9babc947b05fffc10eeb77d70321576`,
+`text_test.parquet` SHA-256 `2919a637b76eb54dbf209b011cc8466a17d36b44e155360537d31d976cd5fddf`.
+
+### Results (2025 test, n = 2,889: 404 Decreasing / 2,025 Stable / 460 Increasing)
+
+Macro F1 is the primary metric. Intervals are player-clustered 95% bootstrap intervals (they capture the sampling
+variability of test players, not variability from retraining or seed choice).
+
+| Model | Macro F1 [95% CI] | Accuracy | Macro P | Macro R | F1 Decr / Stable / Incr |
+| --- | --- | --- | --- | --- | --- |
+| Majority-class dummy | 0.2747 [0.269, 0.280] | 0.7009 | 0.2336 | 0.3333 | 0.000 / 0.824 / 0.000 |
+| Statistics-only LR | 0.4446 [0.422, 0.469] | 0.5344 | 0.4466 | 0.4947 | 0.365 / 0.669 / 0.300 |
+| Text-only LR (TF-IDF) | 0.4077 [0.385, 0.431] | 0.5763 | 0.4173 | 0.4273 | 0.296 / 0.732 / 0.195 |
+| Combined LR (stats+TF-IDF) | 0.4438 [0.421, 0.466] | 0.5427 | 0.4462 | 0.4895 | 0.356 / 0.682 / 0.293 |
+| Statistics-only MLP | 0.4244 [0.401, 0.449] | 0.4953 | 0.4491 | 0.5031 | 0.370 / 0.625 / 0.278 |
+| Text-only NN (embeddings) | 0.3642 [0.345, 0.385] | 0.4403 | 0.4023 | 0.4342 | 0.314 / 0.582 / 0.197 |
+| Combined NN (stats+text) | 0.4016 [0.379, 0.425] | 0.4732 | 0.4421 | 0.4954 | 0.368 / 0.601 / 0.235 |
+
+Increasing class (precision / recall): Statistics LR 0.260 / 0.354, Text LR 0.260 / 0.157, Combined LR 0.268 / 0.324,
+Statistics MLP 0.250 / 0.313, Text NN 0.186 / 0.209, Combined NN 0.233 / 0.237 (the Increasing base rate is 15.9%).
+Full precision/recall tables and confusion matrices are in `results/final_test_results.json` and the console output.
+
+Accuracy is shown for completeness only: the dummy "wins" it (0.70) simply by always predicting Stable.
+
+### Paired bootstrap comparisons (macro F1 difference A - B)
+
+| A vs B | Difference [95% CI] | Reading |
+| --- | --- | --- |
+| Combined LR vs Statistics LR | -0.0008 [-0.0130, +0.0105] | interval includes 0 |
+| Text LR vs Statistics LR | -0.0369 [-0.0633, -0.0133] | excludes 0 (Statistics LR higher) |
+| Statistics MLP vs Statistics LR | -0.0203 [-0.0360, -0.0042] | excludes 0 (Statistics LR higher) |
+| Text NN vs Text LR | -0.0436 [-0.0655, -0.0209] | excludes 0 (Text LR higher) |
+| Combined NN vs Combined LR | -0.0422 [-0.0593, -0.0244] | excludes 0 (Combined LR higher) |
+| Combined NN vs Statistics MLP | -0.0228 [-0.0350, -0.0098] | excludes 0 (Statistics MLP higher) |
+
+Increasing-class F1 differences: Combined NN vs Combined LR -0.058 [-0.094, -0.020]; Statistics MLP vs Statistics LR
+-0.021 [-0.051, +0.009]; Text NN vs Text LR +0.001 [-0.047, +0.046]; Combined LR vs Statistics LR -0.006 [-0.032, +0.018].
+
+### Validation (2024) versus test (2025)
+
+| Model | Val macro F1 | Test macro F1 | Change | Val acc | Test acc | Increasing F1 change |
+| --- | --- | --- | --- | --- | --- | --- |
+| Majority-class dummy | 0.2684 | 0.2747 | +0.0063 | 0.6738 | 0.7009 | +0.0000 |
+| Statistics-only LR | 0.4234 | 0.4446 | +0.0213 | 0.5182 | 0.5344 | +0.0562 |
+| Text-only LR (TF-IDF) | 0.4223 | 0.4077 | -0.0146 | 0.5812 | 0.5763 | -0.0043 |
+| Combined LR (stats+TF-IDF) | 0.4267 | 0.4438 | +0.0171 | 0.5207 | 0.5427 | +0.0390 |
+| Statistics-only MLP | 0.4168 | 0.4244 | +0.0076 | 0.4832 | 0.4953 | +0.0283 |
+| Text-only NN (embeddings) | 0.3683 | 0.3642 | -0.0042 | 0.4356 | 0.4403 | -0.0048 |
+| Combined NN (stats+text) | 0.4073 | 0.4016 | -0.0057 | 0.4678 | 0.4732 | -0.0060 |
+
+### Interpretation (descriptive; written after the single evaluation, nothing was changed because of it)
+
+* **Generalization gap.** There is no sign of optimistic validation selection: no model lost more than 0.015 macro
+  F1 from validation to test, and Statistics LR, Combined LR and the Statistics MLP gained 0.008-0.021. All changes are of the
+  size of the bootstrap half-width (about 0.02), so we do not interpret individual changes. The 2025 label mix is
+  slightly easier for a majority-heavy classifier (Stable 70.1% vs 67.4% in 2024; Decreasing 14.0% vs 15.7%), empty text windows rose
+  from 3.4% to 4.1%, and feature means moved by at most 0.13 training standard deviations
+  (`distribution_shift` in the JSON), so this is a mild shift.
+* **Does text help?** Combined LR is statistically indistinguishable from Statistics LR (difference -0.0008), as on
+  validation; the play-by-play text added no measurable macro F1 beyond the statistics. Text-only LR is clearly above
+  the dummy (+0.133) but below Statistics LR on test, driven by low Increasing recall (0.157).
+* **Do the neural networks help?** No. Every network is below its logistic-regression counterpart, with intervals
+  excluding 0, and the same ordering held on validation. The networks predict Decreasing much more often (1,127-1,318
+  predictions vs 404 actual) and Stable less often, which raises Decreasing recall (0.64-0.79) at the cost of Stable
+  recall and precision. We find no robust Increasing-class improvement from any network.
+* **Caveats on those comparisons.** The intervals do not include training randomness: the networks are single seed-42 MPS
+  checkpoints (Phase 4 measured seed standard deviations of 0.001-0.011 macro F1 on validation, and up to 0.024 between MPS and CPU), and six comparisons
+  are reported without correction. The ordering is consistent with validation, which is more convincing than any single interval.
+* **Descriptive ranking by test macro F1** (not used for any selection): Statistics LR 0.445, Combined LR 0.444, Statistics MLP 0.424,
+  Text LR 0.408, Combined NN 0.402, Text NN 0.364, dummy 0.275. Combined LR was declared the reference model from
+  validation before the test was opened; it is tied with Statistics LR on test.
+* **What the models actually do.** Combined LR predicts Stable for only 3 of the 829 test rows whose 3-game average is at
+  least 8 opportunities (630 are predicted Decreasing, 196 Increasing); the average 3-game volume of its predicted-Stable
+  rows is 3.0 versus 12.6 for predicted-Decreasing. The models act largely as a usage-level / regression-to-the-mean heuristic, and absolute performance is modest
+  (macro F1 about 0.44, Increasing F1 at most 0.30, Increasing precision about 0.26 vs a 0.16 base rate).
+
+### Real-player examples for the live demo
+
+`results/final_test_examples.json` holds a fixed, non-cherry-picked selection. Pool: 2025 test rows with a non-empty text
+window and a 3-game average of at least 8 opportunities. Cells: actual label (3) x Combined-LR correct/incorrect (2).
+Rows in each cell are ranked by `sha256("42|player_id|game_id")` and the first 2 with distinct players are taken. Each
+example has the player, team, week, the last three games' opportunities, the 3-game average and threshold, the actual
+next-game opportunities and label, all seven models' labels and class probabilities, and a text excerpt.
+
+The procedure was fixed before the test set was opened and was not changed afterwards. **Shortfall:** the cell
+"actual Stable, Combined LR correct" has 0 qualifying rows (see the previous section: Combined LR essentially never predicts Stable
+for high-volume players), so 10 of 12 examples were selected; the shortfall is recorded in the JSON. A demo that needs a correctly
+predicted Stable player must draw from `final_test_predictions.csv` outside this pool.
+
+### Live-demo artifacts and inference without retraining
+
+Everything the demo needs is listed in `live_demo_artifacts` of the manifest and results. Required:
+
+* `models/baseline_{dummy,stats,text,combined}.joblib` - sklearn pipelines that **contain** their fitted imputer, scaler and TF-IDF.
+* `models/neural_{stats,text,combined}.pt` - self-contained checkpoints (weights, config, label order, the training-fit
+  `StatsScaler` and token `Vocabulary`; loaded with `weights_only=True`). No separate scaler/vocabulary file exists.
+* For precomputed demo content: `results/final_test_predictions.csv`, `results/final_test_examples.json`,
+  `results/final_test_results.json`, `results/final_experiment_manifest.json`.
+* Code to load and run: `src/final_evaluation.py` (`load_frozen_models`, `FrozenModel.predict`), `src/models.py`
+  (`to_model_frame`), `src/neural_network.py`; to featurize a *new* game, `src/feature_engineering.py` and `src/text_features.py`.
+* Input contract: a Polars frame with the 11 feature columns and a `text` column (the cleaned past-3-game window, `""` if
+  empty). Optional statistics may be null.
+
+```python
+from src.final_evaluation import load_frozen_models
+models = load_frozen_models()                       # reads only models/*.joblib and models/*.pt
+labels, probabilities = models["baseline_combined"].predict(df)   # probability columns: Decreasing, Stable, Increasing
+```
+
+A test copies only the documented model files into an empty directory and runs all seven models with training patched to
+raise. Models, data and `*.csv` other than the predictions file are git-ignored: regenerate with `--prepare-data`,
+`--train-baselines`, `--train-neural`, then compare against the manifest hashes (`--freeze-experiment` fails if any file differs).
+
+### Reproducibility, devices and checkpoint evaluation versus retraining
+
+* **Checkpoint evaluation is not retraining.** This phase evaluates the saved weights. Running `--train-neural` again
+  would train new networks and produce different checkpoints (and different test numbers); the frozen manifest would then
+  refuse to match. To reproduce the reported numbers, use the saved files whose hashes are in the manifest.
+* **MPS nondeterminism.** The networks were trained on Apple MPS, whose embedding backward pass has no deterministic
+  kernel, so retraining on MPS can give slightly different weights (up to 0.024 macro F1 in the Phase 4 cross-check).
+  Final inference deliberately runs on **CPU** with the unchanged weights, which is deterministic; the device was never chosen
+  using test performance. The manifest records the training device (`device_trained_on: mps`) per model; the `mps_available_to_this_process`
+  flag only says whether the evaluating process could see MPS (a sandboxed shell may not).
+* Re-running `--evaluate-test` reproduced identical predictions (all seven models' label hashes match).
+* The manifest records `dirty: true` for the commit `5487262` because the Phase 5 code was not yet committed when the models were frozen; the model
+  artifacts themselves are identified by SHA-256, not by the git commit, because they are git-ignored.
+
+### Implementation corrections (none changed a model, a configuration or a result)
+
+* Before any test data was read: the manifest's dirty-file list lost the first character of the first name (`strip()` on `git status`
+  output) and its MPS field described the sandbox instead of the machine. Both were fixed, tested, and the manifest was re-frozen.
+* After the first results: the value labels in the two macro-F1 graphs overlapped the error-bar caps. Only plotting code changed; the re-run
+  reproduced identical predictions and metrics (`evaluation_history` shows `reproduced_identical_predictions`).
+* No hyperparameter, architecture, seed or checkpoint was changed after viewing test results.
+
+### Phase 5 limitations
+
+* One test season and experimental labels; intervals reflect test-player sampling only, not training randomness or label-definition choices.
+* Neural results are for the single seed-42 checkpoints; other seeds would give somewhat different numbers.
+* The examples pool excludes low-volume players by design, which is why no correct Stable examples exist for Combined LR.
+* The 2025 data is now used; any further modelling must treat it as seen and use a new holdout.
+
+### Phase 5 files
+
+```
+results/final_experiment_manifest.json                frozen models, configs, SHA-256 hashes, environment
+results/final_test_results.json                       all metrics, bootstraps, validation vs test, test-file hashes, checks
+results/final_test_predictions.csv                    one row per test player-week: labels, all 7 predictions and probabilities
+results/final_test_examples.json                      real-player examples and shortfall report
+results/graphs/final_test_macro_f1.png                macro F1 with bootstrap intervals
+results/graphs/final_test_accuracy.png                accuracy
+results/graphs/final_test_validation_vs_test_macro_f1.png   validation vs test macro F1
+results/graphs/final_test_confusion_matrices.png      7 confusion matrices
+results/graphs/final_test_per_class_f1.png            per-class F1
+results/graphs/final_test_increasing_precision_recall.png   Increasing precision, recall, F1
+results/graphs/final_test_prediction_distribution.png actual vs predicted class counts
+```
 
 ## Layout
 
@@ -560,12 +759,17 @@ src/
   models.py              dummy / stats / text / combined logistic-regression pipelines, validation tuning
   neural_network.py      PyTorch: device/seeds, train-only scaler + vocabulary, 3 networks, training loop, checkpoints
   neural_experiment.py   --train-neural orchestration: grid, seeds, comparison with baselines, bootstrap, graphs, JSON
+  final_evaluation.py    Phase 5: frozen manifest, test-data checks, one-pass CPU inference, bootstraps, examples, outputs
   evaluation.py          accuracy, macro P/R/F1, per-class metrics, confusion matrices, paired + player-clustered bootstrap
   visualization.py       charts
 models/              saved models: baseline_*.joblib, neural_*.pt + neural_*_meta.json (git-ignored)
 results/graphs/      generated charts
 results/baseline_results.json   settings, tuning grids, metrics, coverage, audits of the last --train-baselines run
 results/neural_results.json     settings, grids, seeds, metrics, comparisons and checks of the last --train-neural run
+results/final_experiment_manifest.json  Phase 5: frozen models, selected configs, SHA-256 of every artifact, environment
+results/final_test_results.json         Phase 5: 2025 metrics, bootstraps, validation-vs-test, test-file hashes, checks
+results/final_test_predictions.csv      Phase 5: every test row with all 7 models' predictions and probabilities
+results/final_test_examples.json        Phase 5: real-player examples for the live demo
 tests/               pytest tests (synthetic fixtures live in tests/synthetic.py, unit tests only)
 main.py              command-line entry point
 ```

@@ -1,0 +1,530 @@
+{
+  "experiment": "Phase 5 frozen experiment: seven saved models evaluated once on the 2025 holdout",
+  "frozen_at": "2026-11-23T22:18:43+00:00",
+  "test_data_opened_during_freeze": false,
+  "models": [
+    {
+      "key": "baseline_dummy",
+      "name": "Majority-class dummy",
+      "family": "baseline",
+      "kind": "dummy",
+      "artifact": {
+        "path": "models/baseline_dummy.joblib",
+        "sha256": "260bd8185fb68efbdd46a3638111c5394195a20383ef25eb9fa20c3f03d6ea11",
+        "bytes": 1280
+      },
+      "selected_configuration": {
+        "strategy": "most_frequent"
+      },
+      "stored_validation_macro_f1": 0.26837606837606837,
+      "stored_validation_accuracy": 0.6738197424892703
+    },
+    {
+      "key": "baseline_stats",
+      "name": "Statistics-only LR",
+      "family": "baseline",
+      "kind": "stats",
+      "artifact": {
+        "path": "models/baseline_stats.joblib",
+        "sha256": "60d374782a0eb12a9a25c3fef0bbed38ad9426680bb21ac8b11e0d3b0b8d8ef7",
+        "bytes": 3978
+      },
+      "selected_configuration": {
+        "C": 10.0,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "random_state": 42
+      },
+      "stored_validation_macro_f1": 0.42335991941773266,
+      "stored_validation_accuracy": 0.5182403433476395
+    },
+    {
+      "key": "baseline_text",
+      "name": "Text-only LR (TF-IDF)",
+      "family": "baseline",
+      "kind": "text",
+      "artifact": {
+        "path": "models/baseline_text.joblib",
+        "sha256": "2cd54d1227ab97a4efbf377784a415a821f8d993de4ab3ec70f93aeb7fd03b57",
+        "bytes": 87457
+      },
+      "selected_configuration": {
+        "C": 0.01,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "random_state": 42,
+        "tfidf": {
+          "ngram_range": [
+            1,
+            2
+          ],
+          "min_df": 5,
+          "max_features": 5000,
+          "sublinear_tf": true
+        }
+      },
+      "stored_validation_macro_f1": 0.4223239424008998,
+      "stored_validation_accuracy": 0.5811874105865522
+    },
+    {
+      "key": "baseline_combined",
+      "name": "Combined LR (stats+TF-IDF)",
+      "family": "baseline",
+      "kind": "combined",
+      "artifact": {
+        "path": "models/baseline_combined.joblib",
+        "sha256": "5ad48a6940f7013a0a564d937faf8e152dfc699dd0d2c426b6b6fb0d4bb6e18d",
+        "bytes": 89258
+      },
+      "selected_configuration": {
+        "C": 0.01,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "random_state": 42,
+        "tfidf": {
+          "ngram_range": [
+            1,
+            2
+          ],
+          "min_df": 5,
+          "max_features": 5000,
+          "sublinear_tf": true
+        }
+      },
+      "stored_validation_macro_f1": 0.42672873219651386,
+      "stored_validation_accuracy": 0.5207439198855508
+    },
+    {
+      "key": "neural_stats",
+      "name": "Statistics-only MLP",
+      "family": "neural",
+      "kind": "stats",
+      "artifact": {
+        "path": "models/neural_stats.pt",
+        "sha256": "6a602086b6ada771f76eb967caace3bb8c4f4fff6924891c2bcf90f77f9e57c7",
+        "bytes": 16529
+      },
+      "selected_configuration": {
+        "lr": 0.0003,
+        "class_weight": "balanced",
+        "batch_size": 64,
+        "seed": 42,
+        "best_epoch": 44,
+        "device_trained_on": "mps"
+      },
+      "stored_validation_macro_f1": 0.4168196635239607,
+      "stored_validation_accuracy": 0.48319027181688123
+    },
+    {
+      "key": "neural_text",
+      "name": "Text-only NN (embeddings)",
+      "family": "neural",
+      "kind": "text",
+      "artifact": {
+        "path": "models/neural_text.pt",
+        "sha256": "e1b293c72875c5a46fcb03f8c3ffab57e2be0925154695d9e13c66bd82397c7d",
+        "bytes": 231429
+      },
+      "selected_configuration": {
+        "lr": 0.0003,
+        "class_weight": "balanced",
+        "batch_size": 64,
+        "seed": 42,
+        "best_epoch": 70,
+        "device_trained_on": "mps"
+      },
+      "stored_validation_macro_f1": 0.3683444786595289,
+      "stored_validation_accuracy": 0.4356223175965665
+    },
+    {
+      "key": "neural_combined",
+      "name": "Combined NN (stats+text)",
+      "family": "neural",
+      "kind": "combined",
+      "artifact": {
+        "path": "models/neural_combined.pt",
+        "sha256": "a959cfe9ba1fecb2bbf2035ee9dcf97c4c5bff98b7c7f02c53945b48d0851aa6",
+        "bytes": 257162
+      },
+      "selected_configuration": {
+        "lr": 0.001,
+        "class_weight": "balanced",
+        "batch_size": 64,
+        "seed": 42,
+        "best_epoch": 12,
+        "device_trained_on": "mps"
+      },
+      "stored_validation_macro_f1": 0.40730689364520756,
+      "stored_validation_accuracy": 0.4678111587982833
+    }
+  ],
+  "artifacts": {
+    "models": {
+      "baseline_dummy": {
+        "path": "models/baseline_dummy.joblib",
+        "sha256": "260bd8185fb68efbdd46a3638111c5394195a20383ef25eb9fa20c3f03d6ea11",
+        "bytes": 1280
+      },
+      "baseline_stats": {
+        "path": "models/baseline_stats.joblib",
+        "sha256": "60d374782a0eb12a9a25c3fef0bbed38ad9426680bb21ac8b11e0d3b0b8d8ef7",
+        "bytes": 3978
+      },
+      "baseline_text": {
+        "path": "models/baseline_text.joblib",
+        "sha256": "2cd54d1227ab97a4efbf377784a415a821f8d993de4ab3ec70f93aeb7fd03b57",
+        "bytes": 87457
+      },
+      "baseline_combined": {
+        "path": "models/baseline_combined.joblib",
+        "sha256": "5ad48a6940f7013a0a564d937faf8e152dfc699dd0d2c426b6b6fb0d4bb6e18d",
+        "bytes": 89258
+      },
+      "neural_stats": {
+        "path": "models/neural_stats.pt",
+        "sha256": "6a602086b6ada771f76eb967caace3bb8c4f4fff6924891c2bcf90f77f9e57c7",
+        "bytes": 16529
+      },
+      "neural_text": {
+        "path": "models/neural_text.pt",
+        "sha256": "e1b293c72875c5a46fcb03f8c3ffab57e2be0925154695d9e13c66bd82397c7d",
+        "bytes": 231429
+      },
+      "neural_combined": {
+        "path": "models/neural_combined.pt",
+        "sha256": "a959cfe9ba1fecb2bbf2035ee9dcf97c4c5bff98b7c7f02c53945b48d0851aa6",
+        "bytes": 257162
+      }
+    },
+    "results_files": {
+      "baseline_results.json": {
+        "path": "results/baseline_results.json",
+        "sha256": "83a6a07406c2209b0d8e31e871cc955eaef24003097bab72494b22c0fa426900"
+      },
+      "neural_results.json": {
+        "path": "results/neural_results.json",
+        "sha256": "dd7b52acf116c1ecd747540eb062f7a73f24b6f32e65593a0fb1d690e4691af0"
+      }
+    }
+  },
+  "label_mapping": {
+    "labels": [
+      "Decreasing",
+      "Stable",
+      "Increasing"
+    ],
+    "label_to_id": {
+      "Decreasing": 0,
+      "Stable": 1,
+      "Increasing": 2
+    },
+    "baseline_classes_order": "sklearn classes_ (alphabetical); probabilities remapped by name to LABELS"
+  },
+  "features": {
+    "feature_columns": [
+      "carries",
+      "targets",
+      "opportunities",
+      "target_share",
+      "avg3_opportunities",
+      "avg3_carries",
+      "avg3_targets",
+      "avg3_receptions",
+      "avg3_rushing_yards",
+      "avg3_receiving_yards",
+      "avg3_fantasy_points_ppr"
+    ],
+    "required_features": [
+      "carries",
+      "targets",
+      "opportunities",
+      "avg3_opportunities",
+      "avg3_carries",
+      "avg3_targets"
+    ],
+    "optional_features": [
+      "target_share",
+      "avg3_receptions",
+      "avg3_rushing_yards",
+      "avg3_receiving_yards",
+      "avg3_fantasy_points_ppr"
+    ],
+    "text_column": "text",
+    "optional_feature_policy": "missing optional statistics are allowed and imputed by the frozen training-fitted imputers; missing identifiers/labels/required counts are rejected"
+  },
+  "splits": {
+    "train": {
+      "seasons": [
+        2022,
+        2023
+      ],
+      "rows": 5497
+    },
+    "validation": {
+      "seasons": [
+        2024
+      ],
+      "rows": 2796
+    },
+    "test": {
+      "seasons": [
+        2025
+      ],
+      "expected_rows": 2889,
+      "expected_rows_derivation": "preparation_report labeled_rows - train rows - validation rows (derived without opening the test files)"
+    },
+    "labeled_rows_total": 11182,
+    "chronology": "train < validation < test by season; labels never cross a season boundary"
+  },
+  "seeds": {
+    "neural_primary_checkpoint_seed": 42,
+    "baseline_logistic_regression_seed": 42,
+    "bootstrap_seed": 42,
+    "example_selection_seed": 42
+  },
+  "bootstrap": {
+    "type": "player-clustered paired percentile bootstrap",
+    "resamples": 1000,
+    "seed": 42,
+    "comparisons": [
+      {
+        "label": "Combined LR vs Statistics-only LR",
+        "model_a": "baseline_combined",
+        "model_b": "baseline_stats"
+      },
+      {
+        "label": "Text-only LR vs Statistics-only LR",
+        "model_a": "baseline_text",
+        "model_b": "baseline_stats"
+      },
+      {
+        "label": "Statistics-only MLP vs Statistics-only LR",
+        "model_a": "neural_stats",
+        "model_b": "baseline_stats"
+      },
+      {
+        "label": "Text-only NN vs Text-only LR",
+        "model_a": "neural_text",
+        "model_b": "baseline_text"
+      },
+      {
+        "label": "Combined NN vs Combined LR",
+        "model_a": "neural_combined",
+        "model_b": "baseline_combined"
+      },
+      {
+        "label": "Combined NN vs Statistics-only MLP",
+        "model_a": "neural_combined",
+        "model_b": "neural_stats"
+      }
+    ]
+  },
+  "reference_model": {
+    "key": "baseline_combined",
+    "name": "Combined LR (stats+TF-IDF)",
+    "reason": "highest validation macro F1 (declared before the test set was opened); used only to label examples as correct/incorrect"
+  },
+  "example_selection": {
+    "seed": 42,
+    "per_cell": 2,
+    "cells": "actual label (3) x reference model correct/incorrect (2)",
+    "pool": "test rows with a non-empty text window and avg3_opportunities >= 8.0",
+    "ranking": "sha256(f'{seed}|{player_id}|{game_id}') ascending; distinct players; shortfalls reported"
+  },
+  "checks": {
+    "selected_configurations_match_saved_models": true,
+    "saved_models_reproduce_stored_validation_metrics": {
+      "baseline_dummy": {
+        "name": "Majority-class dummy",
+        "macro_f1": 0.26837606837606837,
+        "stored_macro_f1": 0.26837606837606837,
+        "identical": true
+      },
+      "baseline_stats": {
+        "name": "Statistics-only LR",
+        "macro_f1": 0.42335991941773266,
+        "stored_macro_f1": 0.42335991941773266,
+        "identical": true
+      },
+      "baseline_text": {
+        "name": "Text-only LR (TF-IDF)",
+        "macro_f1": 0.4223239424008998,
+        "stored_macro_f1": 0.4223239424008998,
+        "identical": true
+      },
+      "baseline_combined": {
+        "name": "Combined LR (stats+TF-IDF)",
+        "macro_f1": 0.42672873219651386,
+        "stored_macro_f1": 0.42672873219651386,
+        "identical": true
+      },
+      "neural_stats": {
+        "name": "Statistics-only MLP",
+        "macro_f1": 0.4168196635239607,
+        "stored_macro_f1": 0.4168196635239607,
+        "identical": true
+      },
+      "neural_text": {
+        "name": "Text-only NN (embeddings)",
+        "macro_f1": 0.3683444786595289,
+        "stored_macro_f1": 0.3683444786595289,
+        "identical": true
+      },
+      "neural_combined": {
+        "name": "Combined NN (stats+text)",
+        "macro_f1": 0.40730689364520756,
+        "stored_macro_f1": 0.40730689364520756,
+        "identical": true
+      }
+    },
+    "preprocessing_equals_train_only_refit": {
+      "baseline_stats": {
+        "name": "Statistics-only LR",
+        "imputer_medians": true,
+        "scaler_mean": true,
+        "scaler_scale": true,
+        "all_match_train_only_fit": true
+      },
+      "baseline_text": {
+        "name": "Text-only LR (TF-IDF)",
+        "tfidf_vocabulary": true,
+        "tfidf_idf": true,
+        "all_match_train_only_fit": true
+      },
+      "baseline_combined": {
+        "name": "Combined LR (stats+TF-IDF)",
+        "imputer_medians": true,
+        "scaler_mean": true,
+        "scaler_scale": true,
+        "tfidf_vocabulary": true,
+        "tfidf_idf": true,
+        "all_match_train_only_fit": true
+      },
+      "neural_stats": {
+        "name": "Statistics-only MLP",
+        "scaler": true,
+        "all_match_train_only_fit": true
+      },
+      "neural_text": {
+        "name": "Text-only NN (embeddings)",
+        "vocabulary": true,
+        "all_match_train_only_fit": true
+      },
+      "neural_combined": {
+        "name": "Combined NN (stats+text)",
+        "scaler": true,
+        "vocabulary": true,
+        "all_match_train_only_fit": true
+      }
+    }
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_brand": null,
+    "cpu_count": 10,
+    "memory_bytes": null,
+    "mps_available_to_this_process": false,
+    "mps_note": "Neural checkpoints were trained on MPS (see each model's device_trained_on). Final inference is CPU-only; this flag only says whether this process could see MPS (a sandboxed shell may not).",
+    "torch_threads": 4,
+    "libraries": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "polars": "2.1.0",
+      "scikit-learn": "1.9.1",
+      "torch": "2.15.0",
+      "joblib": "1.6.0",
+      "matplotlib": "3.11.2",
+      "seaborn": "0.13.2",
+      "nflreadpy": "0.1.5",
+      "pytest": "9.2.0"
+    },
+    "final_evaluation_inference_device": "cpu"
+  },
+  "git": {
+    "commit": "5487262caf28461c29b0c924cd8142be49fd1993",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      ".gitignore",
+      "main.py",
+      "src/evaluation.py",
+      "src/visualization.py",
+      "src/final_evaluation.py",
+      "tests/test_final_evaluation.py"
+    ]
+  },
+  "source_sha256": {
+    "src/__init__.py": "e9e8d38297dc2677de91079faee89ba265865cccca0b33e9c3e686ac44ff80b4",
+    "src/data_loader.py": "890dec0d70bbaa8e580f86f603eb78c0f9da1a2637fff8d5b4b311364af427f3",
+    "src/evaluation.py": "92bdefe1b9ef86bb4fd1112dcdd7cd9f7fb0cdc002acd9f225cb07a06adb54a0",
+    "src/feature_engineering.py": "2397640b7164ea3f70cf57eccfc69bcaa47a8c0a4f72553b9f78d1e329285bad",
+    "src/final_evaluation.py": "28f06253a798e8e6a426386eeaaa75b440d6fd15acb3fd6e6c1756b4a680bccf",
+    "src/models.py": "06dbfd7d2c5677d5159dc085ccf31327fc07fadce38f0b41b50f5386e8714c37",
+    "src/neural_experiment.py": "6e7dab2d89197d8c3a60074230beeeeb1aabba061da2fe184f0dec812e627958",
+    "src/neural_network.py": "aa6251bc81783b55b53f78981424e047d9be406504de3f860fca6c6f8e440ae9",
+    "src/preprocessing.py": "41c944a156900c126767f43748009e94e6ed0d8dbd91e55a31955d2c5616b2ee",
+    "src/text_features.py": "c41ffcd1d4c34917107659c2f095ffed914a2149e09519d193b04e9a8f977ff4",
+    "src/visualization.py": "0660fd2c089393d780b081a4cf7a9b35e58df4967303458e86f4cd38b26ac356",
+    "main.py": "4f586568187ebd5b546e20c1f8865ad24fd97f53c893f808782f00800dd000a1"
+  },
+  "inference_policy": {
+    "device": "cpu",
+    "note": "Neural checkpoints were trained on MPS (non-deterministic embedding backward). Final evaluation loads the saved weights unchanged and runs CPU inference, as in Phase 4's stored metrics. No retraining; no device chosen based on test performance."
+  },
+  "live_demo_artifacts": {
+    "required_models": [
+      "models/baseline_dummy.joblib",
+      "models/baseline_stats.joblib",
+      "models/baseline_text.joblib",
+      "models/baseline_combined.joblib",
+      "models/neural_stats.pt",
+      "models/neural_text.pt",
+      "models/neural_combined.pt"
+    ],
+    "preprocessing_is_inside_the_model_files": "Baselines are sklearn Pipelines that contain the fitted imputer/scaler/TF-IDF (train-only). Neural checkpoints are self-contained: weights, config, label order, the training-fit StatsScaler and token Vocabulary; they load with torch.load(weights_only=True). No separate scaler or vocabulary file is needed.",
+    "optional_metadata": [
+      "models/neural_stats_meta.json",
+      "models/neural_text_meta.json",
+      "models/neural_combined_meta.json"
+    ],
+    "precomputed_demo_data": [
+      "results/final_test_predictions.csv",
+      "results/final_test_examples.json",
+      "results/final_test_results.json",
+      "results/final_experiment_manifest.json"
+    ],
+    "source_modules_for_loading": [
+      "src/final_evaluation.py (load_frozen_models / FrozenModel.predict)",
+      "src/models.py (to_model_frame)",
+      "src/neural_network.py (load_checkpoint, LoadedModel)",
+      "src/feature_engineering.py (FEATURE_COLUMNS and feature construction for new games)",
+      "src/text_features.py (clean_description / window construction for new games' text)"
+    ],
+    "required_input_columns": [
+      "carries",
+      "targets",
+      "opportunities",
+      "target_share",
+      "avg3_opportunities",
+      "avg3_carries",
+      "avg3_targets",
+      "avg3_receptions",
+      "avg3_rushing_yards",
+      "avg3_receiving_yards",
+      "avg3_fantasy_points_ppr",
+      "text"
+    ],
+    "input_contract": "A Polars DataFrame with the 11 statistical feature columns and a 'text' column holding the cleaned strict past-3-game play window ('' if empty). Optional statistics may be null (imputed with the training medians). Identifiers/labels are not model inputs.",
+    "regeneration": [
+      "python main.py --prepare-data",
+      "python main.py --train-baselines",
+      "python main.py --train-neural",
+      "python main.py --freeze-experiment",
+      "python main.py --evaluate-test"
+    ],
+    "git_ignored_note": "models/*, *.joblib, *.pt, *.parquet are git-ignored; regenerate them with the commands above or copy the files, then compare their SHA-256 values against results/final_experiment_manifest.json."
+  }
+}

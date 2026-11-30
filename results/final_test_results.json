@@ -1,0 +1,2082 @@
+{
+  "experiment": "Phase 5 final holdout evaluation: seven frozen models, 2025 test set, single inference pass",
+  "test_set_used_for_selection_or_tuning": false,
+  "evaluated_at": "2026-11-23T22:20:18+00:00",
+  "evaluation_history": [
+    {
+      "evaluated_at": "2026-11-23T22:19:34+00:00",
+      "outcome": "first_evaluation",
+      "labels_sha256_all_models": "869e572a420df88c5f48c8063dc1bb61f4f7a955ac6cf53af252df5b7b317601"
+    },
+    {
+      "evaluated_at": "2026-11-23T22:20:18+00:00",
+      "outcome": "reproduced_identical_predictions",
+      "labels_sha256_all_models": "869e572a420df88c5f48c8063dc1bb61f4f7a955ac6cf53af252df5b7b317601"
+    }
+  ],
+  "manifest": {
+    "path": "results/final_experiment_manifest.json",
+    "sha256": "c31164a991da7ab3d251ec4921ab90a1cc67f823055763a62c791327a20820d3",
+    "frozen_at": "2026-11-23T22:18:43+00:00",
+    "git": {
+      "commit": "5487262caf28461c29b0c924cd8142be49fd1993",
+      "branch": "main",
+      "dirty": true,
+      "dirty_files": [
+        ".gitignore",
+        "main.py",
+        "src/evaluation.py",
+        "src/visualization.py",
+        "src/final_evaluation.py",
+        "tests/test_final_evaluation.py"
+      ]
+    }
+  },
+  "test_inputs": {
+    "test_statistics": {
+      "path": "data/processed/test.parquet",
+      "file_sha256": "793739ef9d78a8c55ddf452f197e2aecc9babc947b05fffc10eeb77d70321576",
+      "content_sha256": "98ebdcb545c8ac43e013bb107cae1a9f9bc341269f99365d1e20527af813ecf9",
+      "rows": 2889,
+      "columns": [
+        "player_id",
+        "player_display_name",
+        "position",
+        "team",
+        "season",
+        "week",
+        "game_id",
+        "team_game_number",
+        "carries",
+        "targets",
+        "opportunities",
+        "target_share",
+        "avg3_opportunities",
+        "avg3_carries",
+        "avg3_targets",
+        "avg3_receptions",
+        "avg3_rushing_yards",
+        "avg3_receiving_yards",
+        "avg3_fantasy_points_ppr",
+        "role_label",
+        "role_label_id",
+        "next_game_id",
+        "next_game_week",
+        "next_game_opportunities",
+        "role_change",
+        "role_threshold",
+        "label_missing_reason"
+      ]
+    },
+    "test_text": {
+      "path": "data/processed/text_test.parquet",
+      "file_sha256": "2919a637b76eb54dbf209b011cc8466a17d36b44e155360537d31d976cd5fddf",
+      "content_sha256": "ceccdc630c7c8cb4755f8fd07728f5381d85bb5eb387381072d4e9b5a833e2b2",
+      "rows": 2889,
+      "columns": [
+        "player_id",
+        "game_id",
+        "season",
+        "week",
+        "text",
+        "text_empty",
+        "window_n_plays",
+        "window_games_with_text"
+      ]
+    }
+  },
+  "test_data_checks": {
+    "rows": 2889,
+    "seasons": [
+      2025
+    ],
+    "unique_keys": 2889,
+    "label_counts": {
+      "Decreasing": 404,
+      "Stable": 2025,
+      "Increasing": 460
+    },
+    "required_columns_present": true,
+    "required_values_complete": true,
+    "optional_feature_missing_counts": {
+      "target_share": 0,
+      "avg3_receptions": 0,
+      "avg3_rushing_yards": 0,
+      "avg3_receiving_yards": 0,
+      "avg3_fantasy_points_ppr": 0
+    },
+    "optional_missing_policy": "allowed; imputed by the frozen training-fitted imputers",
+    "empty_text_rows": 118,
+    "checks_passed": [
+      "row count",
+      "season",
+      "required identifiers/labels",
+      "required numeric features",
+      "no infinite values",
+      "unique keys",
+      "label/label_id consistency",
+      "text_empty consistency",
+      "audit columns are not inputs",
+      "next game strictly later"
+    ]
+  },
+  "deep_audit": {
+    "features_and_labels_identical_to_rebuild_from_raw": true,
+    "text_windows_identical_to_rebuild_from_raw": true,
+    "feature_truncation_leakage_check": {
+      "checks_run": 12,
+      "rows_compared": 31390,
+      "cutoff_weeks": [
+        5,
+        9,
+        13
+      ],
+      "feature_columns": [
+        "carries",
+        "targets",
+        "opportunities",
+        "target_share",
+        "avg3_opportunities",
+        "avg3_carries",
+        "avg3_targets",
+        "avg3_receptions",
+        "avg3_rushing_yards",
+        "avg3_receiving_yards",
+        "avg3_fantasy_points_ppr"
+      ],
+      "feature_columns_disjoint_from_audit_label_metadata": true
+    },
+    "text_truncation_leakage_check": {
+      "checks_run": 12,
+      "rows_compared": 17542,
+      "cutoff_weeks": [
+        5,
+        9,
+        13
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_brand": null,
+    "cpu_count": 10,
+    "memory_bytes": null,
+    "mps_available_to_this_process": false,
+    "mps_note": "Neural checkpoints were trained on MPS (see each model's device_trained_on). Final inference is CPU-only; this flag only says whether this process could see MPS (a sandboxed shell may not).",
+    "torch_threads": 4,
+    "libraries": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "polars": "2.1.0",
+      "scikit-learn": "1.9.1",
+      "torch": "2.15.0",
+      "joblib": "1.6.0",
+      "matplotlib": "3.11.2",
+      "seaborn": "0.13.2",
+      "nflreadpy": "0.1.5",
+      "pytest": "9.2.0"
+    },
+    "final_evaluation_inference_device": "cpu"
+  },
+  "weights_unchanged_during_evaluation": true,
+  "training_forbidden_during_inference": true,
+  "inference_device": "cpu",
+  "models": {
+    "Majority-class dummy": {
+      "key": "baseline_dummy",
+      "family": "baseline",
+      "kind": "dummy",
+      "artifact": {
+        "path": "models/baseline_dummy.joblib",
+        "sha256": "260bd8185fb68efbdd46a3638111c5394195a20383ef25eb9fa20c3f03d6ea11",
+        "bytes": 1280
+      },
+      "selected_configuration": {
+        "strategy": "most_frequent"
+      }
+    },
+    "Statistics-only LR": {
+      "key": "baseline_stats",
+      "family": "baseline",
+      "kind": "stats",
+      "artifact": {
+        "path": "models/baseline_stats.joblib",
+        "sha256": "60d374782a0eb12a9a25c3fef0bbed38ad9426680bb21ac8b11e0d3b0b8d8ef7",
+        "bytes": 3978
+      },
+      "selected_configuration": {
+        "C": 10.0,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "random_state": 42
+      }
+    },
+    "Text-only LR (TF-IDF)": {
+      "key": "baseline_text",
+      "family": "baseline",
+      "kind": "text",
+      "artifact": {
+        "path": "models/baseline_text.joblib",
+        "sha256": "2cd54d1227ab97a4efbf377784a415a821f8d993de4ab3ec70f93aeb7fd03b57",
+        "bytes": 87457
+      },
+      "selected_configuration": {
+        "C": 0.01,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "random_state": 42,
+        "tfidf": {
+          "ngram_range": [
+            1,
+            2
+          ],
+          "min_df": 5,
+          "max_features": 5000,
+          "sublinear_tf": true
+        }
+      }
+    },
+    "Combined LR (stats+TF-IDF)": {
+      "key": "baseline_combined",
+      "family": "baseline",
+      "kind": "combined",
+      "artifact": {
+        "path": "models/baseline_combined.joblib",
+        "sha256": "5ad48a6940f7013a0a564d937faf8e152dfc699dd0d2c426b6b6fb0d4bb6e18d",
+        "bytes": 89258
+      },
+      "selected_configuration": {
+        "C": 0.01,
+        "class_weight": "balanced",
+        "max_iter": 2000,
+        "random_state": 42,
+        "tfidf": {
+          "ngram_range": [
+            1,
+            2
+          ],
+          "min_df": 5,
+          "max_features": 5000,
+          "sublinear_tf": true
+        }
+      }
+    },
+    "Statistics-only MLP": {
+      "key": "neural_stats",
+      "family": "neural",
+      "kind": "stats",
+      "artifact": {
+        "path": "models/neural_stats.pt",
+        "sha256": "6a602086b6ada771f76eb967caace3bb8c4f4fff6924891c2bcf90f77f9e57c7",
+        "bytes": 16529
+      },
+      "selected_configuration": {
+        "lr": 0.0003,
+        "class_weight": "balanced",
+        "batch_size": 64,
+        "seed": 42,
+        "best_epoch": 44,
+        "device_trained_on": "mps"
+      }
+    },
+    "Text-only NN (embeddings)": {
+      "key": "neural_text",
+      "family": "neural",
+      "kind": "text",
+      "artifact": {
+        "path": "models/neural_text.pt",
+        "sha256": "e1b293c72875c5a46fcb03f8c3ffab57e2be0925154695d9e13c66bd82397c7d",
+        "bytes": 231429
+      },
+      "selected_configuration": {
+        "lr": 0.0003,
+        "class_weight": "balanced",
+        "batch_size": 64,
+        "seed": 42,
+        "best_epoch": 70,
+        "device_trained_on": "mps"
+      }
+    },
+    "Combined NN (stats+text)": {
+      "key": "neural_combined",
+      "family": "neural",
+      "kind": "combined",
+      "artifact": {
+        "path": "models/neural_combined.pt",
+        "sha256": "a959cfe9ba1fecb2bbf2035ee9dcf97c4c5bff98b7c7f02c53945b48d0851aa6",
+        "bytes": 257162
+      },
+      "selected_configuration": {
+        "lr": 0.001,
+        "class_weight": "balanced",
+        "batch_size": 64,
+        "seed": 42,
+        "best_epoch": 12,
+        "device_trained_on": "mps"
+      }
+    }
+  },
+  "prediction_digest": {
+    "keys_sha256": "32f1a7f31ca74c9224732db537dc95c6a1d8e07c19ab260e06c9c98550153417",
+    "labels_sha256": {
+      "baseline_dummy": "c26303c6fc2531a112264c5495066d6f338a6048a01dcc02ef1313e75fe490d6",
+      "baseline_stats": "52584cbf12871da2963a29ae887dc05a4776007442c1fc9bee3c00c5cd6b4ed6",
+      "baseline_text": "1556b879524fd0fb0e00854647cf1bf09691a8b379ff9d2f9179a1adef743040",
+      "baseline_combined": "613ef9cae113edd12e9b6d2663aefcdd2110e529fd0579a717a086d7c953099e",
+      "neural_stats": "0d61275e8d72214d21ccc9618e028bbb458b2669b042ad9be2e78a4b906a28af",
+      "neural_text": "bd4f9168073a1ae070f2038d25393ab5faf5d32043f9a6c9ea287cef1ffb0d46",
+      "neural_combined": "81b0ae12aadcf42acb4853b34d4bb1029dc11f8f0adde45f9822c5bafd580201"
+    },
+    "probabilities_rounded_1e-6_sha256": {
+      "baseline_dummy": "6c6433e70496be0e24fe31bdca13e902d31a730319a7a08f6cb020ba57961e74",
+      "baseline_stats": "361cd94dff068431056253118fc329886f80ded0e2f7980a4338c68be86c4e32",
+      "baseline_text": "871dfc74cd71a2b32fa1311ae34b3d9c02c3b398a2d798e8db62e930c7792ceb",
+      "baseline_combined": "d8243b1b38e15010c71262c61db36d64d418a3fbbecbc065b655f72c1df0de8a",
+      "neural_stats": "c98dd091f6159d954a53088762e4544c5c191e42ccea03a77f8802ad29cd6647",
+      "neural_text": "fb9b947d03d19ec9cc40c11ab0bad7948000a05e19ba2b177918d07be954e860",
+      "neural_combined": "4520f3675bf78e51e462e084a06a51e00449f1959cd930927138c6989e7a51d4"
+    }
+  },
+  "test_metrics": {
+    "Majority-class dummy": {
+      "n": 2889,
+      "accuracy": 0.7009345794392523,
+      "macro_precision": 0.2336448598130841,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.2747252747252747,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 404
+        },
+        "Stable": {
+          "precision": 0.7009345794392523,
+          "recall": 1.0,
+          "f1": 0.8241758241758241,
+          "support": 2025
+        },
+        "Increasing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 460
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          404,
+          0
+        ],
+        [
+          0,
+          2025,
+          0
+        ],
+        [
+          0,
+          460,
+          0
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 404,
+        "Stable": 2025,
+        "Increasing": 460
+      },
+      "predicted_counts": {
+        "Decreasing": 0,
+        "Stable": 2889,
+        "Increasing": 0
+      }
+    },
+    "Statistics-only LR": {
+      "n": 2889,
+      "accuracy": 0.5344409830391139,
+      "macro_precision": 0.44664256097298116,
+      "macro_recall": 0.4947080456837955,
+      "macro_f1": 0.4446382165157034,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.2709832134292566,
+          "recall": 0.5594059405940595,
+          "f1": 0.3651050080775444,
+          "support": 404
+        },
+        "Stable": {
+          "precision": 0.8093903293622985,
+          "recall": 0.5703703703703704,
+          "f1": 0.6691772885283893,
+          "support": 2025
+        },
+        "Increasing": {
+          "precision": 0.25955414012738853,
+          "recall": 0.35434782608695653,
+          "f1": 0.29963235294117646,
+          "support": 460
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          226,
+          82,
+          96
+        ],
+        [
+          501,
+          1155,
+          369
+        ],
+        [
+          107,
+          190,
+          163
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 404,
+        "Stable": 2025,
+        "Increasing": 460
+      },
+      "predicted_counts": {
+        "Decreasing": 834,
+        "Stable": 1427,
+        "Increasing": 628
+      }
+    },
+    "Text-only LR (TF-IDF)": {
+      "n": 2889,
+      "accuracy": 0.5763239875389408,
+      "macro_precision": 0.4173156038706887,
+      "macro_recall": 0.42733709602844344,
+      "macro_f1": 0.4077378535750649,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.22709163346613545,
+          "recall": 0.42326732673267325,
+          "f1": 0.29559204840103714,
+          "support": 404
+        },
+        "Stable": {
+          "precision": 0.7649273803119957,
+          "recall": 0.7022222222222222,
+          "f1": 0.7322348094747683,
+          "support": 2025
+        },
+        "Increasing": {
+          "precision": 0.259927797833935,
+          "recall": 0.1565217391304348,
+          "f1": 0.19538670284938942,
+          "support": 460
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          171,
+          190,
+          43
+        ],
+        [
+          441,
+          1422,
+          162
+        ],
+        [
+          141,
+          247,
+          72
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 404,
+        "Stable": 2025,
+        "Increasing": 460
+      },
+      "predicted_counts": {
+        "Decreasing": 753,
+        "Stable": 1859,
+        "Increasing": 277
+      }
+    },
+    "Combined LR (stats+TF-IDF)": {
+      "n": 2889,
+      "accuracy": 0.5427483558324679,
+      "macro_precision": 0.44616631647795274,
+      "macro_recall": 0.4894973152709796,
+      "macro_f1": 0.44380579708345574,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.26198830409356727,
+          "recall": 0.5544554455445545,
+          "f1": 0.35583796664019063,
+          "support": 404
+        },
+        "Stable": {
+          "precision": 0.8085250338294994,
+          "recall": 0.5901234567901235,
+          "f1": 0.6822723379960034,
+          "support": 2025
+        },
+        "Increasing": {
+          "precision": 0.26798561151079137,
+          "recall": 0.3239130434782609,
+          "f1": 0.2933070866141732,
+          "support": 460
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          224,
+          84,
+          96
+        ],
+        [
+          519,
+          1195,
+          311
+        ],
+        [
+          112,
+          199,
+          149
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 404,
+        "Stable": 2025,
+        "Increasing": 460
+      },
+      "predicted_counts": {
+        "Decreasing": 855,
+        "Stable": 1478,
+        "Increasing": 556
+      }
+    },
+    "Statistics-only MLP": {
+      "n": 2889,
+      "accuracy": 0.4953271028037383,
+      "macro_precision": 0.4491245816666654,
+      "macro_recall": 0.5031136656338742,
+      "macro_f1": 0.4243698489735426,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.2511091393078971,
+          "recall": 0.7004950495049505,
+          "f1": 0.36969301110385366,
+          "support": 404
+        },
+        "Stable": {
+          "precision": 0.8458298230834035,
+          "recall": 0.49580246913580245,
+          "f1": 0.6251556662515566,
+          "support": 2025
+        },
+        "Increasing": {
+          "precision": 0.25043478260869567,
+          "recall": 0.3130434782608696,
+          "f1": 0.2782608695652174,
+          "support": 460
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          283,
+          30,
+          91
+        ],
+        [
+          681,
+          1004,
+          340
+        ],
+        [
+          163,
+          153,
+          144
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 404,
+        "Stable": 2025,
+        "Increasing": 460
+      },
+      "predicted_counts": {
+        "Decreasing": 1127,
+        "Stable": 1187,
+        "Increasing": 575
+      }
+    },
+    "Text-only NN (embeddings)": {
+      "n": 2889,
+      "accuracy": 0.4402907580477674,
+      "macro_precision": 0.40234063418443694,
+      "macro_recall": 0.4342080890858812,
+      "macro_f1": 0.3641731131849917,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.20803212851405622,
+          "recall": 0.6410891089108911,
+          "f1": 0.31412977562158884,
+          "support": 404
+        },
+        "Stable": {
+          "precision": 0.8129432624113475,
+          "recall": 0.4528395061728395,
+          "f1": 0.5816682524579765,
+          "support": 2025
+        },
+        "Increasing": {
+          "precision": 0.18604651162790697,
+          "recall": 0.20869565217391303,
+          "f1": 0.19672131147540983,
+          "support": 460
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          259,
+          70,
+          75
+        ],
+        [
+          763,
+          917,
+          345
+        ],
+        [
+          223,
+          141,
+          96
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 404,
+        "Stable": 2025,
+        "Increasing": 460
+      },
+      "predicted_counts": {
+        "Decreasing": 1245,
+        "Stable": 1128,
+        "Increasing": 516
+      }
+    },
+    "Combined NN (stats+text)": {
+      "n": 2889,
+      "accuracy": 0.47317410868812737,
+      "macro_precision": 0.442091905538903,
+      "macro_recall": 0.4954337817034522,
+      "macro_f1": 0.4016046210659601,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.24051593323216997,
+          "recall": 0.7846534653465347,
+          "f1": 0.3681765389082462,
+          "support": 404
+        },
+        "Stable": {
+          "precision": 0.8523550724637681,
+          "recall": 0.46469135802469136,
+          "f1": 0.6014701182486417,
+          "support": 2025
+        },
+        "Increasing": {
+          "precision": 0.2334047109207709,
+          "recall": 0.23695652173913043,
+          "f1": 0.23516720604099245,
+          "support": 460
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          317,
+          23,
+          64
+        ],
+        [
+          790,
+          941,
+          294
+        ],
+        [
+          211,
+          140,
+          109
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 404,
+        "Stable": 2025,
+        "Increasing": 460
+      },
+      "predicted_counts": {
+        "Decreasing": 1318,
+        "Stable": 1104,
+        "Increasing": 467
+      }
+    }
+  },
+  "validation_metrics": {
+    "Majority-class dummy": {
+      "n": 2796,
+      "accuracy": 0.6738197424892703,
+      "macro_precision": 0.2246065808297568,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.26837606837606837,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 438
+        },
+        "Stable": {
+          "precision": 0.6738197424892703,
+          "recall": 1.0,
+          "f1": 0.8051282051282052,
+          "support": 1884
+        },
+        "Increasing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 474
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          438,
+          0
+        ],
+        [
+          0,
+          1884,
+          0
+        ],
+        [
+          0,
+          474,
+          0
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 438,
+        "Stable": 1884,
+        "Increasing": 474
+      },
+      "predicted_counts": {
+        "Decreasing": 0,
+        "Stable": 2796,
+        "Increasing": 0
+      }
+    },
+    "Statistics-only LR": {
+      "n": 2796,
+      "accuracy": 0.5182403433476395,
+      "macro_precision": 0.42750050354454877,
+      "macro_recall": 0.4597117467161613,
+      "macro_f1": 0.42335991941773266,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.27303754266211605,
+          "recall": 0.547945205479452,
+          "f1": 0.36446469248291574,
+          "support": 438
+        },
+        "Stable": {
+          "precision": 0.7750889679715303,
+          "recall": 0.5780254777070064,
+          "f1": 0.6622073578595318,
+          "support": 1884
+        },
+        "Increasing": {
+          "precision": 0.234375,
+          "recall": 0.25316455696202533,
+          "f1": 0.2434077079107505,
+          "support": 474
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          240,
+          100,
+          98
+        ],
+        [
+          501,
+          1089,
+          294
+        ],
+        [
+          138,
+          216,
+          120
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 438,
+        "Stable": 1884,
+        "Increasing": 474
+      },
+      "predicted_counts": {
+        "Decreasing": 879,
+        "Stable": 1405,
+        "Increasing": 512
+      }
+    },
+    "Text-only LR (TF-IDF)": {
+      "n": 2796,
+      "accuracy": 0.5811874105865522,
+      "macro_precision": 0.4326655501628946,
+      "macro_recall": 0.4380776561275313,
+      "macro_f1": 0.4223239424008998,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.2711864406779661,
+          "recall": 0.4383561643835616,
+          "f1": 0.33507853403141363,
+          "support": 438
+        },
+        "Stable": {
+          "precision": 0.7427635172037138,
+          "recall": 0.721868365180467,
+          "f1": 0.7321668909825033,
+          "support": 1884
+        },
+        "Increasing": {
+          "precision": 0.2840466926070039,
+          "recall": 0.1540084388185654,
+          "f1": 0.1997264021887825,
+          "support": 474
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          192,
+          203,
+          43
+        ],
+        [
+          383,
+          1360,
+          141
+        ],
+        [
+          133,
+          268,
+          73
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 438,
+        "Stable": 1884,
+        "Increasing": 474
+      },
+      "predicted_counts": {
+        "Decreasing": 708,
+        "Stable": 1831,
+        "Increasing": 257
+      }
+    },
+    "Combined LR (stats+TF-IDF)": {
+      "n": 2796,
+      "accuracy": 0.5207439198855508,
+      "macro_precision": 0.43356723172294515,
+      "macro_recall": 0.4635239780330065,
+      "macro_f1": 0.42672873219651386,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.26526082130965595,
+          "recall": 0.545662100456621,
+          "f1": 0.3569828230022405,
+          "support": 438
+        },
+        "Stable": {
+          "precision": 0.7917271407837445,
+          "recall": 0.5790870488322718,
+          "f1": 0.6689147762109136,
+          "support": 1884
+        },
+        "Increasing": {
+          "precision": 0.2437137330754352,
+          "recall": 0.26582278481012656,
+          "f1": 0.2542885973763875,
+          "support": 474
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          239,
+          86,
+          113
+        ],
+        [
+          515,
+          1091,
+          278
+        ],
+        [
+          147,
+          201,
+          126
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 438,
+        "Stable": 1884,
+        "Increasing": 474
+      },
+      "predicted_counts": {
+        "Decreasing": 901,
+        "Stable": 1378,
+        "Increasing": 517
+      }
+    },
+    "Statistics-only MLP": {
+      "n": 2796,
+      "accuracy": 0.48319027181688123,
+      "macro_precision": 0.4433567860505057,
+      "macro_recall": 0.4864758440260501,
+      "macro_f1": 0.4168196635239607,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.2681034482758621,
+          "recall": 0.7100456621004566,
+          "f1": 0.38923654568210264,
+          "support": 438
+        },
+        "Stable": {
+          "precision": 0.8243243243243243,
+          "recall": 0.4856687898089172,
+          "f1": 0.6112224448897795,
+          "support": 1884
+        },
+        "Increasing": {
+          "precision": 0.2376425855513308,
+          "recall": 0.26371308016877637,
+          "f1": 0.25,
+          "support": 474
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          311,
+          38,
+          89
+        ],
+        [
+          657,
+          915,
+          312
+        ],
+        [
+          192,
+          157,
+          125
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 438,
+        "Stable": 1884,
+        "Increasing": 474
+      },
+      "predicted_counts": {
+        "Decreasing": 1160,
+        "Stable": 1110,
+        "Increasing": 526
+      }
+    },
+    "Text-only NN (embeddings)": {
+      "n": 2796,
+      "accuracy": 0.4356223175965665,
+      "macro_precision": 0.4052339317038613,
+      "macro_recall": 0.43383631102162523,
+      "macro_f1": 0.3683444786595289,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.22673964034401878,
+          "recall": 0.6621004566210046,
+          "f1": 0.337798485730926,
+          "support": 438
+        },
+        "Stable": {
+          "precision": 0.7818352059925093,
+          "recall": 0.4432059447983015,
+          "f1": 0.5657181571815718,
+          "support": 1884
+        },
+        "Increasing": {
+          "precision": 0.2071269487750557,
+          "recall": 0.1962025316455696,
+          "f1": 0.20151679306608883,
+          "support": 474
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          290,
+          83,
+          65
+        ],
+        [
+          758,
+          835,
+          291
+        ],
+        [
+          231,
+          150,
+          93
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 438,
+        "Stable": 1884,
+        "Increasing": 474
+      },
+      "predicted_counts": {
+        "Decreasing": 1279,
+        "Stable": 1068,
+        "Increasing": 449
+      }
+    },
+    "Combined NN (stats+text)": {
+      "n": 2796,
+      "accuracy": 0.4678111587982833,
+      "macro_precision": 0.4488330015455455,
+      "macro_recall": 0.49539019442318355,
+      "macro_f1": 0.40730689364520756,
+      "per_class": {
+        "Decreasing": {
+          "precision": 0.2637114951164538,
+          "recall": 0.8013698630136986,
+          "f1": 0.3968343697003957,
+          "support": 438
+        },
+        "Stable": {
+          "precision": 0.8366336633663366,
+          "recall": 0.44851380042462846,
+          "f1": 0.5839668279198341,
+          "support": 1884
+        },
+        "Increasing": {
+          "precision": 0.24615384615384617,
+          "recall": 0.23628691983122363,
+          "f1": 0.2411194833153929,
+          "support": 474
+        }
+      },
+      "labels": [
+        "Decreasing",
+        "Stable",
+        "Increasing"
+      ],
+      "confusion_matrix": [
+        [
+          351,
+          27,
+          60
+        ],
+        [
+          756,
+          845,
+          283
+        ],
+        [
+          224,
+          138,
+          112
+        ]
+      ],
+      "true_counts": {
+        "Decreasing": 438,
+        "Stable": 1884,
+        "Increasing": 474
+      },
+      "predicted_counts": {
+        "Decreasing": 1331,
+        "Stable": 1010,
+        "Increasing": 455
+      }
+    }
+  },
+  "validation_vs_test": [
+    {
+      "model": "Majority-class dummy",
+      "validation_macro_f1": 0.26837606837606837,
+      "test_macro_f1": 0.2747252747252747,
+      "macro_f1_change": 0.006349206349206327,
+      "validation_accuracy": 0.6738197424892703,
+      "test_accuracy": 0.7009345794392523,
+      "accuracy_change": 0.027114836949981957,
+      "validation_increasing_f1": 0.0,
+      "test_increasing_f1": 0.0,
+      "increasing_f1_change": 0.0
+    },
+    {
+      "model": "Statistics-only LR",
+      "validation_macro_f1": 0.42335991941773266,
+      "test_macro_f1": 0.4446382165157034,
+      "macro_f1_change": 0.021278297097970744,
+      "validation_accuracy": 0.5182403433476395,
+      "test_accuracy": 0.5344409830391139,
+      "accuracy_change": 0.01620063969147445,
+      "validation_increasing_f1": 0.2434077079107505,
+      "test_increasing_f1": 0.29963235294117646,
+      "increasing_f1_change": 0.05622464503042596
+    },
+    {
+      "model": "Text-only LR (TF-IDF)",
+      "validation_macro_f1": 0.4223239424008998,
+      "test_macro_f1": 0.4077378535750649,
+      "macro_f1_change": -0.014586088825834898,
+      "validation_accuracy": 0.5811874105865522,
+      "test_accuracy": 0.5763239875389408,
+      "accuracy_change": -0.004863423047611448,
+      "validation_increasing_f1": 0.1997264021887825,
+      "test_increasing_f1": 0.19538670284938942,
+      "increasing_f1_change": -0.004339699339393072
+    },
+    {
+      "model": "Combined LR (stats+TF-IDF)",
+      "validation_macro_f1": 0.42672873219651386,
+      "test_macro_f1": 0.44380579708345574,
+      "macro_f1_change": 0.017077064886941884,
+      "validation_accuracy": 0.5207439198855508,
+      "test_accuracy": 0.5427483558324679,
+      "accuracy_change": 0.022004435946917145,
+      "validation_increasing_f1": 0.2542885973763875,
+      "test_increasing_f1": 0.2933070866141732,
+      "increasing_f1_change": 0.039018489237785725
+    },
+    {
+      "model": "Statistics-only MLP",
+      "validation_macro_f1": 0.4168196635239607,
+      "test_macro_f1": 0.4243698489735426,
+      "macro_f1_change": 0.007550185449581859,
+      "validation_accuracy": 0.48319027181688123,
+      "test_accuracy": 0.4953271028037383,
+      "accuracy_change": 0.012136830986857083,
+      "validation_increasing_f1": 0.25,
+      "test_increasing_f1": 0.2782608695652174,
+      "increasing_f1_change": 0.028260869565217395
+    },
+    {
+      "model": "Text-only NN (embeddings)",
+      "validation_macro_f1": 0.3683444786595289,
+      "test_macro_f1": 0.3641731131849917,
+      "macro_f1_change": -0.004171365474537225,
+      "validation_accuracy": 0.4356223175965665,
+      "test_accuracy": 0.4402907580477674,
+      "accuracy_change": 0.004668440451200906,
+      "validation_increasing_f1": 0.20151679306608883,
+      "test_increasing_f1": 0.19672131147540983,
+      "increasing_f1_change": -0.004795481590678996
+    },
+    {
+      "model": "Combined NN (stats+text)",
+      "validation_macro_f1": 0.40730689364520756,
+      "test_macro_f1": 0.4016046210659601,
+      "macro_f1_change": -0.005702272579247436,
+      "validation_accuracy": 0.4678111587982833,
+      "test_accuracy": 0.47317410868812737,
+      "accuracy_change": 0.005362949889844093,
+      "validation_increasing_f1": 0.2411194833153929,
+      "test_increasing_f1": 0.23516720604099245,
+      "increasing_f1_change": -0.005952277274400453
+    }
+  ],
+  "macro_f1_bootstrap_ci": {
+    "test": {
+      "Majority-class dummy": {
+        "clusters": 382,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.2747252747252747,
+            "ci95_low": 0.26891424492891985,
+            "ci95_high": 0.28014825079123956
+          },
+          "f1_Decreasing": {
+            "point": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "f1_Stable": {
+            "point": 0.8241758241758241,
+            "ci95_low": 0.8067427347867596,
+            "ci95_high": 0.8404447523737186
+          },
+          "f1_Increasing": {
+            "point": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          }
+        }
+      },
+      "Statistics-only LR": {
+        "clusters": 382,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.4446382165157034,
+            "ci95_low": 0.4222735364996333,
+            "ci95_high": 0.4692359302328471
+          },
+          "f1_Decreasing": {
+            "point": 0.36510500807754437,
+            "ci95_low": 0.3347476456936335,
+            "ci95_high": 0.398749971102566
+          },
+          "f1_Stable": {
+            "point": 0.6691772885283894,
+            "ci95_low": 0.6338803941578286,
+            "ci95_high": 0.7034025985485188
+          },
+          "f1_Increasing": {
+            "point": 0.29963235294117646,
+            "ci95_low": 0.25962498904757736,
+            "ci95_high": 0.3396713565581252
+          }
+        }
+      },
+      "Text-only LR (TF-IDF)": {
+        "clusters": 382,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.40773785357506503,
+            "ci95_low": 0.3846737840923793,
+            "ci95_high": 0.43148884051241077
+          },
+          "f1_Decreasing": {
+            "point": 0.29559204840103714,
+            "ci95_low": 0.26142496425145256,
+            "ci95_high": 0.33015738278948015
+          },
+          "f1_Stable": {
+            "point": 0.7322348094747684,
+            "ci95_low": 0.7004864195527396,
+            "ci95_high": 0.7613991089436971
+          },
+          "f1_Increasing": {
+            "point": 0.19538670284938942,
+            "ci95_low": 0.14640753298570977,
+            "ci95_high": 0.2441463124740001
+          }
+        }
+      },
+      "Combined LR (stats+TF-IDF)": {
+        "clusters": 382,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.44380579708345574,
+            "ci95_low": 0.42140241544763574,
+            "ci95_high": 0.4662310026463522
+          },
+          "f1_Decreasing": {
+            "point": 0.35583796664019063,
+            "ci95_low": 0.32402854037441675,
+            "ci95_high": 0.38944123049718365
+          },
+          "f1_Stable": {
+            "point": 0.6822723379960035,
+            "ci95_low": 0.6462427618458153,
+            "ci95_high": 0.7184702140749236
+          },
+          "f1_Increasing": {
+            "point": 0.29330708661417326,
+            "ci95_low": 0.2521346254583551,
+            "ci95_high": 0.3336503604242446
+          }
+        }
+      },
+      "Statistics-only MLP": {
+        "clusters": 382,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.4243698489735426,
+            "ci95_low": 0.40112061184925013,
+            "ci95_high": 0.44892567024721236
+          },
+          "f1_Decreasing": {
+            "point": 0.3696930111038537,
+            "ci95_low": 0.34173959687562755,
+            "ci95_high": 0.3978818080411271
+          },
+          "f1_Stable": {
+            "point": 0.6251556662515566,
+            "ci95_low": 0.5827573711645706,
+            "ci95_high": 0.6658656509674938
+          },
+          "f1_Increasing": {
+            "point": 0.2782608695652174,
+            "ci95_low": 0.24115632974014475,
+            "ci95_high": 0.31813777547199595
+          }
+        }
+      },
+      "Text-only NN (embeddings)": {
+        "clusters": 382,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.3641731131849917,
+            "ci95_low": 0.3452374530994845,
+            "ci95_high": 0.3850313111405645
+          },
+          "f1_Decreasing": {
+            "point": 0.31412977562158884,
+            "ci95_low": 0.28501176945611373,
+            "ci95_high": 0.3439599376693241
+          },
+          "f1_Stable": {
+            "point": 0.5816682524579765,
+            "ci95_low": 0.5440326803033244,
+            "ci95_high": 0.6192981780275562
+          },
+          "f1_Increasing": {
+            "point": 0.19672131147540983,
+            "ci95_low": 0.16312988168035353,
+            "ci95_high": 0.22967889457120377
+          }
+        }
+      },
+      "Combined NN (stats+text)": {
+        "clusters": 382,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.4016046210659601,
+            "ci95_low": 0.37922727408078327,
+            "ci95_high": 0.4251594751741414
+          },
+          "f1_Decreasing": {
+            "point": 0.36817653890824625,
+            "ci95_low": 0.3428878563553316,
+            "ci95_high": 0.3949250843644544
+          },
+          "f1_Stable": {
+            "point": 0.6014701182486417,
+            "ci95_low": 0.556518470088264,
+            "ci95_high": 0.6457840837974597
+          },
+          "f1_Increasing": {
+            "point": 0.23516720604099245,
+            "ci95_low": 0.19418022753456218,
+            "ci95_high": 0.277074003891811
+          }
+        }
+      }
+    },
+    "validation": {
+      "Majority-class dummy": {
+        "clusters": 364,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.26837606837606837,
+            "ci95_low": 0.26243525574383103,
+            "ci95_high": 0.27360678794656706
+          },
+          "f1_Decreasing": {
+            "point": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "f1_Stable": {
+            "point": 0.805128205128205,
+            "ci95_low": 0.787305767231493,
+            "ci95_high": 0.8208203638397013
+          },
+          "f1_Increasing": {
+            "point": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          }
+        }
+      },
+      "Statistics-only LR": {
+        "clusters": 364,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.42335991941773266,
+            "ci95_low": 0.4034764344068127,
+            "ci95_high": 0.4423289240547461
+          },
+          "f1_Decreasing": {
+            "point": 0.3644646924829157,
+            "ci95_low": 0.3338239151418499,
+            "ci95_high": 0.3961025788945278
+          },
+          "f1_Stable": {
+            "point": 0.6622073578595318,
+            "ci95_low": 0.6231326584849606,
+            "ci95_high": 0.6974445067708313
+          },
+          "f1_Increasing": {
+            "point": 0.2434077079107505,
+            "ci95_low": 0.2069362271020594,
+            "ci95_high": 0.2784829151974837
+          }
+        }
+      },
+      "Text-only LR (TF-IDF)": {
+        "clusters": 364,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.4223239424008998,
+            "ci95_low": 0.3984602069604883,
+            "ci95_high": 0.44464559494574124
+          },
+          "f1_Decreasing": {
+            "point": 0.33507853403141363,
+            "ci95_low": 0.3020411043690485,
+            "ci95_high": 0.36871370521209307
+          },
+          "f1_Stable": {
+            "point": 0.7321668909825033,
+            "ci95_low": 0.7007651731473439,
+            "ci95_high": 0.7584777991462024
+          },
+          "f1_Increasing": {
+            "point": 0.19972640218878251,
+            "ci95_low": 0.15811298459481826,
+            "ci95_high": 0.23957481066147462
+          }
+        }
+      },
+      "Combined LR (stats+TF-IDF)": {
+        "clusters": 364,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.42672873219651386,
+            "ci95_low": 0.40657071160634406,
+            "ci95_high": 0.4453336777519828
+          },
+          "f1_Decreasing": {
+            "point": 0.35698282300224043,
+            "ci95_low": 0.32779006284432693,
+            "ci95_high": 0.3857046632043471
+          },
+          "f1_Stable": {
+            "point": 0.6689147762109136,
+            "ci95_low": 0.6257004863716351,
+            "ci95_high": 0.7038565270453715
+          },
+          "f1_Increasing": {
+            "point": 0.2542885973763875,
+            "ci95_low": 0.21563343055049217,
+            "ci95_high": 0.2928196419406455
+          }
+        }
+      },
+      "Statistics-only MLP": {
+        "clusters": 364,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.4168196635239607,
+            "ci95_low": 0.3953753159642916,
+            "ci95_high": 0.4383863999835623
+          },
+          "f1_Decreasing": {
+            "point": 0.3892365456821026,
+            "ci95_low": 0.3619285793648049,
+            "ci95_high": 0.41545327258066234
+          },
+          "f1_Stable": {
+            "point": 0.6112224448897796,
+            "ci95_low": 0.5645563153891542,
+            "ci95_high": 0.6522064575684247
+          },
+          "f1_Increasing": {
+            "point": 0.25,
+            "ci95_low": 0.21094553009683562,
+            "ci95_high": 0.2923313782991202
+          }
+        }
+      },
+      "Text-only NN (embeddings)": {
+        "clusters": 364,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.3683444786595289,
+            "ci95_low": 0.34898050507784445,
+            "ci95_high": 0.38934364375522457
+          },
+          "f1_Decreasing": {
+            "point": 0.337798485730926,
+            "ci95_low": 0.3117330393507761,
+            "ci95_high": 0.3652133690605644
+          },
+          "f1_Stable": {
+            "point": 0.5657181571815719,
+            "ci95_low": 0.5279969587255612,
+            "ci95_high": 0.6016468267409938
+          },
+          "f1_Increasing": {
+            "point": 0.20151679306608883,
+            "ci95_low": 0.1664522107881337,
+            "ci95_high": 0.23658057133649363
+          }
+        }
+      },
+      "Combined NN (stats+text)": {
+        "clusters": 364,
+        "n_boot": 1000,
+        "seed": 42,
+        "metrics": {
+          "macro_f1": {
+            "point": 0.4073068936452076,
+            "ci95_low": 0.38641577371643615,
+            "ci95_high": 0.4292116745032983
+          },
+          "f1_Decreasing": {
+            "point": 0.39683436970039576,
+            "ci95_low": 0.37153440155262596,
+            "ci95_high": 0.42215710306406684
+          },
+          "f1_Stable": {
+            "point": 0.5839668279198342,
+            "ci95_low": 0.537165105130719,
+            "ci95_high": 0.625754518966541
+          },
+          "f1_Increasing": {
+            "point": 0.2411194833153929,
+            "ci95_low": 0.20083340249874285,
+            "ci95_high": 0.2813775510204082
+          }
+        }
+      }
+    }
+  },
+  "bootstrap_comparisons": [
+    {
+      "comparison": "Combined LR vs Statistics-only LR",
+      "model_a": "Combined LR (stats+TF-IDF)",
+      "model_b": "Statistics-only LR",
+      "difference_definition": "macro F1 of model A minus model B",
+      "clusters": 382,
+      "rows": 2889,
+      "n_boot": 1000,
+      "seed": 42,
+      "metrics": {
+        "macro_f1": {
+          "point_difference": -0.0008324194322476552,
+          "ci95_low": -0.012988666911930331,
+          "ci95_high": 0.010466902320788401,
+          "share_resamples_a_better": 0.418
+        },
+        "f1_Decreasing": {
+          "point_difference": -0.00926704143735374,
+          "ci95_low": -0.02465569724356418,
+          "ci95_high": 0.005983009784577096,
+          "share_resamples_a_better": 0.113
+        },
+        "f1_Stable": {
+          "point_difference": 0.013095049467614084,
+          "ci95_low": 0.0003844457412429226,
+          "ci95_high": 0.02521984272651154,
+          "share_resamples_a_better": 0.977
+        },
+        "f1_Increasing": {
+          "point_difference": -0.006325266327003198,
+          "ci95_low": -0.031796989609854276,
+          "ci95_high": 0.018123895806976372,
+          "share_resamples_a_better": 0.315
+        }
+      },
+      "interpretation": "95% interval includes 0 (no clear difference detected)"
+    },
+    {
+      "comparison": "Text-only LR vs Statistics-only LR",
+      "model_a": "Text-only LR (TF-IDF)",
+      "model_b": "Statistics-only LR",
+      "difference_definition": "macro F1 of model A minus model B",
+      "clusters": 382,
+      "rows": 2889,
+      "n_boot": 1000,
+      "seed": 42,
+      "metrics": {
+        "macro_f1": {
+          "point_difference": -0.036900362940638365,
+          "ci95_low": -0.06330827889218266,
+          "ci95_high": -0.013318486875504385,
+          "share_resamples_a_better": 0.001
+        },
+        "f1_Decreasing": {
+          "point_difference": -0.06951295967650722,
+          "ci95_low": -0.11340019368939196,
+          "ci95_high": -0.027096101926309766,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Stable": {
+          "point_difference": 0.06305752094637895,
+          "ci95_low": 0.040745444690638975,
+          "ci95_high": 0.08705463846448462,
+          "share_resamples_a_better": 1.0
+        },
+        "f1_Increasing": {
+          "point_difference": -0.10424565009178705,
+          "ci95_low": -0.15440126186535352,
+          "ci95_high": -0.057381306882999174,
+          "share_resamples_a_better": 0.0
+        }
+      },
+      "interpretation": "95% interval excludes 0 (second model higher in this sample)"
+    },
+    {
+      "comparison": "Statistics-only MLP vs Statistics-only LR",
+      "model_a": "Statistics-only MLP",
+      "model_b": "Statistics-only LR",
+      "difference_definition": "macro F1 of model A minus model B",
+      "clusters": 382,
+      "rows": 2889,
+      "n_boot": 1000,
+      "seed": 42,
+      "metrics": {
+        "macro_f1": {
+          "point_difference": -0.020268367542160826,
+          "ci95_low": -0.03597018796062579,
+          "ci95_high": -0.004211130235962915,
+          "share_resamples_a_better": 0.005
+        },
+        "f1_Decreasing": {
+          "point_difference": 0.004588003026309351,
+          "ci95_low": -0.014605709206929671,
+          "ci95_high": 0.023986151453774397,
+          "share_resamples_a_better": 0.668
+        },
+        "f1_Stable": {
+          "point_difference": -0.04402162227683282,
+          "ci95_low": -0.06434814265365316,
+          "ci95_high": -0.026702938686263285,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Increasing": {
+          "point_difference": -0.021371483375959066,
+          "ci95_low": -0.05058486759988054,
+          "ci95_high": 0.008987165847252454,
+          "share_resamples_a_better": 0.078
+        }
+      },
+      "interpretation": "95% interval excludes 0 (second model higher in this sample)"
+    },
+    {
+      "comparison": "Text-only NN vs Text-only LR",
+      "model_a": "Text-only NN (embeddings)",
+      "model_b": "Text-only LR (TF-IDF)",
+      "difference_definition": "macro F1 of model A minus model B",
+      "clusters": 382,
+      "rows": 2889,
+      "n_boot": 1000,
+      "seed": 42,
+      "metrics": {
+        "macro_f1": {
+          "point_difference": -0.04356474039007335,
+          "ci95_low": -0.06547967641698495,
+          "ci95_high": -0.02091801177298232,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Decreasing": {
+          "point_difference": 0.018537727220551692,
+          "ci95_low": -0.013779917468988748,
+          "ci95_high": 0.05447521548240983,
+          "share_resamples_a_better": 0.853
+        },
+        "f1_Stable": {
+          "point_difference": -0.1505665570167919,
+          "ci95_low": -0.17732858742220273,
+          "ci95_high": -0.12347274140098774,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Increasing": {
+          "point_difference": 0.001334608626020417,
+          "ci95_low": -0.047147258547453254,
+          "ci95_high": 0.045962210772359846,
+          "share_resamples_a_better": 0.527
+        }
+      },
+      "interpretation": "95% interval excludes 0 (second model higher in this sample)"
+    },
+    {
+      "comparison": "Combined NN vs Combined LR",
+      "model_a": "Combined NN (stats+text)",
+      "model_b": "Combined LR (stats+TF-IDF)",
+      "difference_definition": "macro F1 of model A minus model B",
+      "clusters": 382,
+      "rows": 2889,
+      "n_boot": 1000,
+      "seed": 42,
+      "metrics": {
+        "macro_f1": {
+          "point_difference": -0.04220117601749562,
+          "ci95_low": -0.059293812616321384,
+          "ci95_high": -0.02437968021563865,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Decreasing": {
+          "point_difference": 0.012338572268055625,
+          "ci95_low": -0.011091819586317875,
+          "ci95_high": 0.039320096310995444,
+          "share_resamples_a_better": 0.856
+        },
+        "f1_Stable": {
+          "point_difference": -0.08080221974736179,
+          "ci95_low": -0.1025968261093768,
+          "ci95_high": -0.05907330339226825,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Increasing": {
+          "point_difference": -0.05813988057318081,
+          "ci95_low": -0.09405938605744582,
+          "ci95_high": -0.019967665072897434,
+          "share_resamples_a_better": 0.002
+        }
+      },
+      "interpretation": "95% interval excludes 0 (second model higher in this sample)"
+    },
+    {
+      "comparison": "Combined NN vs Statistics-only MLP",
+      "model_a": "Combined NN (stats+text)",
+      "model_b": "Statistics-only MLP",
+      "difference_definition": "macro F1 of model A minus model B",
+      "clusters": 382,
+      "rows": 2889,
+      "n_boot": 1000,
+      "seed": 42,
+      "metrics": {
+        "macro_f1": {
+          "point_difference": -0.022765227907582453,
+          "ci95_low": -0.03499433759482892,
+          "ci95_high": -0.009792211297706336,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Decreasing": {
+          "point_difference": -0.0015164721956074656,
+          "ci95_low": -0.013084107444219763,
+          "ci95_high": 0.0105980860325803,
+          "share_resamples_a_better": 0.397
+        },
+        "f1_Stable": {
+          "point_difference": -0.02368554800291489,
+          "ci95_low": -0.0348962452121487,
+          "ci95_high": -0.012595995336757003,
+          "share_resamples_a_better": 0.0
+        },
+        "f1_Increasing": {
+          "point_difference": -0.043093663524224946,
+          "ci95_low": -0.07206353727533549,
+          "ci95_high": -0.013757574962376465,
+          "share_resamples_a_better": 0.0
+        }
+      },
+      "interpretation": "95% interval excludes 0 (second model higher in this sample)"
+    }
+  ],
+  "bootstrap_settings": {
+    "resamples": 1000,
+    "seed": 42,
+    "cluster": "player_id",
+    "clusters_test": 382,
+    "paired": true
+  },
+  "distribution_shift": {
+    "label_shares": {
+      "train": {
+        "Decreasing": 0.16263416408950337,
+        "Stable": 0.6758231762779698,
+        "Increasing": 0.16154265963252684
+      },
+      "validation": {
+        "Decreasing": 0.15665236051502146,
+        "Stable": 0.6738197424892703,
+        "Increasing": 0.16952789699570817
+      },
+      "test": {
+        "Decreasing": 0.13984077535479406,
+        "Stable": 0.7009345794392523,
+        "Increasing": 0.1592246452059536
+      }
+    },
+    "empty_text_share": {
+      "train": 0.022557758777515008,
+      "validation": 0.033619456366237484,
+      "test": 0.040844582900657664
+    },
+    "median_window_tokens": {
+      "train": 148.0,
+      "validation": 145.0,
+      "test": 143.0
+    },
+    "position_shares": {
+      "train": {
+        "RB": 0.3098053483718392,
+        "TE": 0.19519738038930326,
+        "WR": 0.49499727123885756
+      },
+      "validation": {
+        "RB": 0.3165236051502146,
+        "TE": 0.2013590844062947,
+        "WR": 0.4821173104434907
+      },
+      "test": {
+        "RB": 0.3309103496019384,
+        "TE": 0.20733817930079612,
+        "WR": 0.4617514710972655
+      }
+    },
+    "feature_mean_shift_in_train_std_units": {
+      "validation": {
+        "carries": -0.00954811272990808,
+        "targets": -0.03290903692968648,
+        "opportunities": -0.026631579628955567,
+        "target_share": -0.01675000777990868,
+        "avg3_opportunities": -0.03173608990630165,
+        "avg3_carries": -0.006501183182026257,
+        "avg3_targets": -0.050124690288007936,
+        "avg3_receptions": -0.02468396877853934,
+        "avg3_rushing_yards": 0.005082733800738275,
+        "avg3_receiving_yards": -0.007385279775276075,
+        "avg3_fantasy_points_ppr": 0.011677421503168445
+      },
+      "test": {
+        "carries": 0.013928828633402437,
+        "targets": -0.11008946257550525,
+        "opportunities": -0.046669235517340674,
+        "target_share": -0.05760838888720012,
+        "avg3_opportunities": -0.05857882093128802,
+        "avg3_carries": 0.00902745641701783,
+        "avg3_targets": -0.13188815690403766,
+        "avg3_receptions": -0.11619561751456269,
+        "avg3_rushing_yards": 0.02028165785568009,
+        "avg3_receiving_yards": -0.10297712004123012,
+        "avg3_fantasy_points_ppr": -0.047704633060137655
+      }
+    },
+    "feature_means": {
+      "train": {
+        "carries": 3.014735310169183,
+        "targets": 4.039294160451155,
+        "opportunities": 7.054029470620338,
+        "target_share": 0.12599646836711817,
+        "avg3_opportunities": 6.990115820750747,
+        "avg3_carries": 2.9751379540355494,
+        "avg3_targets": 4.014977866715165,
+        "avg3_receptions": 2.7201503850585214,
+        "avg3_rushing_yards": 12.943787520465682,
+        "avg3_receiving_yards": 30.024073737189994,
+        "avg3_fantasy_points_ppr": 8.617421623916098
+      },
+      "validation": {
+        "carries": 2.959585121602289,
+        "targets": 3.9281115879828326,
+        "opportunities": 6.887696709585121,
+        "target_share": 0.12431204497279746,
+        "avg3_opportunities": 6.810443490700986,
+        "avg3_carries": 2.9400333810204997,
+        "avg3_targets": 3.8704101096805017,
+        "avg3_receptions": 2.670600858369093,
+        "avg3_rushing_yards": 13.06700047687172,
+        "avg3_receiving_yards": 29.825464949928506,
+        "avg3_fantasy_points_ppr": 8.68983309489748
+      },
+      "test": {
+        "carries": 3.0951886465905156,
+        "targets": 3.6673589477327795,
+        "opportunities": 6.762547594323295,
+        "target_share": 0.12020322222504062,
+        "avg3_opportunities": 6.658474674050997,
+        "avg3_carries": 3.023883696780889,
+        "avg3_targets": 3.634590977270102,
+        "avg3_receptions": 2.486904349832693,
+        "avg3_rushing_yards": 13.435444790584983,
+        "avg3_receiving_yards": 27.254759432329436,
+        "avg3_fantasy_points_ppr": 8.321606092073354
+      }
+    },
+    "note": "Descriptive only; computed from features and labels, never used to alter any model."
+  },
+  "descriptive_ranking_by_test_macro_f1": [
+    "Statistics-only LR",
+    "Combined LR (stats+TF-IDF)",
+    "Statistics-only MLP",
+    "Text-only LR (TF-IDF)",
+    "Combined NN (stats+text)",
+    "Text-only NN (embeddings)",
+    "Majority-class dummy"
+  ],
+  "ranking_note": "Descriptive only. No model, hyperparameter, seed or checkpoint was chosen from test results.",
+  "examples_summary": {
+    "path": "results/final_test_examples.json",
+    "count": 10,
+    "shortfalls": [
+      {
+        "actual_label": "Stable",
+        "reference_model_prediction": "correct",
+        "qualifying_rows": 0,
+        "requested": 2,
+        "selected": 0,
+        "shortfall": 2
+      }
+    ]
+  },
+  "live_demo_artifacts": {
+    "required_models": [
+      "models/baseline_dummy.joblib",
+      "models/baseline_stats.joblib",
+      "models/baseline_text.joblib",
+      "models/baseline_combined.joblib",
+      "models/neural_stats.pt",
+      "models/neural_text.pt",
+      "models/neural_combined.pt"
+    ],
+    "preprocessing_is_inside_the_model_files": "Baselines are sklearn Pipelines that contain the fitted imputer/scaler/TF-IDF (train-only). Neural checkpoints are self-contained: weights, config, label order, the training-fit StatsScaler and token Vocabulary; they load with torch.load(weights_only=True). No separate scaler or vocabulary file is needed.",
+    "optional_metadata": [
+      "models/neural_stats_meta.json",
+      "models/neural_text_meta.json",
+      "models/neural_combined_meta.json"
+    ],
+    "precomputed_demo_data": [
+      "results/final_test_predictions.csv",
+      "results/final_test_examples.json",
+      "results/final_test_results.json",
+      "results/final_experiment_manifest.json"
+    ],
+    "source_modules_for_loading": [
+      "src/final_evaluation.py (load_frozen_models / FrozenModel.predict)",
+      "src/models.py (to_model_frame)",
+      "src/neural_network.py (load_checkpoint, LoadedModel)",
+      "src/feature_engineering.py (FEATURE_COLUMNS and feature construction for new games)",
+      "src/text_features.py (clean_description / window construction for new games' text)"
+    ],
+    "required_input_columns": [
+      "carries",
+      "targets",
+      "opportunities",
+      "target_share",
+      "avg3_opportunities",
+      "avg3_carries",
+      "avg3_targets",
+      "avg3_receptions",
+      "avg3_rushing_yards",
+      "avg3_receiving_yards",
+      "avg3_fantasy_points_ppr",
+      "text"
+    ],
+    "input_contract": "A Polars DataFrame with the 11 statistical feature columns and a 'text' column holding the cleaned strict past-3-game play window ('' if empty). Optional statistics may be null (imputed with the training medians). Identifiers/labels are not model inputs.",
+    "regeneration": [
+      "python main.py --prepare-data",
+      "python main.py --train-baselines",
+      "python main.py --train-neural",
+      "python main.py --freeze-experiment",
+      "python main.py --evaluate-test"
+    ],
+    "git_ignored_note": "models/*, *.joblib, *.pt, *.parquet are git-ignored; regenerate them with the commands above or copy the files, then compare their SHA-256 values against results/final_experiment_manifest.json."
+  },
+  "outputs": {
+    "results": "results/final_test_results.json",
+    "predictions": "results/final_test_predictions.csv",
+    "examples": "results/final_test_examples.json",
+    "graphs": [
+      "results/graphs/final_test_macro_f1.png",
+      "results/graphs/final_test_accuracy.png",
+      "results/graphs/final_test_validation_vs_test_macro_f1.png",
+      "results/graphs/final_test_confusion_matrices.png",
+      "results/graphs/final_test_per_class_f1.png",
+      "results/graphs/final_test_increasing_precision_recall.png",
+      "results/graphs/final_test_prediction_distribution.png"
+    ],
+    "predictions_sha256": "4b600b734497f5ac8f4cf0f468df323bfc11cb7f5f10c58bb08ef368fb589cf7"
+  }
+}

@@ -28,6 +28,8 @@ models/*
 *.pth
 *.parquet
 *.csv
+# Final holdout predictions are a small, reviewable deliverable
+!results/final_test_predictions.csv
 
 # Generated results (graphs are small PNGs and are intentionally NOT ignored)
 

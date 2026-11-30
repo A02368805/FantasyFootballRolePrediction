@@ -198,3 +198,50 @@ def clustered_bootstrap_difference(
             for i, s in enumerate(stats)
         },
     }
+
+
+def clustered_bootstrap_metric_ci(
+    y_true: Sequence[str],
+    pred: Sequence[str],
+    groups: Sequence,
+    labels: Sequence[str] = LABELS,
+    n_boot: int = 1000,
+    seed: int = 42,
+) -> dict:
+    """Player-clustered bootstrap 95% interval of one model's macro F1 and per-class F1.
+
+    Same resampling scheme as ``clustered_bootstrap_difference`` (whole clusters, with
+    replacement), for a single model. Used for error bars; never for model selection.
+    """
+    labels = list(labels)
+    k = len(labels)
+    index = {lab: i for i, lab in enumerate(labels)}
+    yt = np.array([index[v] for v in y_true])
+    yp = np.array([index[v] for v in pred])
+    _, gid = np.unique(np.asarray(groups).astype(str), return_inverse=True)
+    g = int(gid.max()) + 1 if len(gid) else 0
+    cms = np.bincount(gid * (k * k) + yt * k + yp, minlength=g * k * k).reshape(g, k, k)
+
+    def stat(cm):
+        f = _f1_vector_from_confusion(cm)
+        return np.concatenate([[f.mean()], f])
+
+    names = ["macro_f1"] + [f"f1_{lab}" for lab in labels]
+    point = stat(cms.sum(0))
+    rng = np.random.default_rng(seed)
+    draws = np.empty((n_boot, len(names)))
+    for b in range(n_boot):
+        draws[b] = stat(cms[rng.integers(0, g, g)].sum(0))
+    return {
+        "clusters": g,
+        "n_boot": n_boot,
+        "seed": seed,
+        "metrics": {
+            n: {
+                "point": float(point[i]),
+                "ci95_low": float(np.percentile(draws[:, i], 2.5)),
+                "ci95_high": float(np.percentile(draws[:, i], 97.5)),
+            }
+            for i, n in enumerate(names)
+        },
+    }

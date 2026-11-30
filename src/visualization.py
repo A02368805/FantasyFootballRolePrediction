@@ -272,11 +272,13 @@ def plot_model_metric_bars(
 
 
 def plot_confusion_matrices(
-    results: dict[str, dict], output_path: Path = BASELINE_CONFUSION_PATH, split_name: str = "Validation (2024)"
+    results: dict[str, dict],
+    output_path: Path = BASELINE_CONFUSION_PATH,
+    split_name: str = "Validation (2024)",
+    cols: int = 2,
 ) -> Path:
     """One confusion-matrix panel per model: counts annotated, colour = row-normalized recall."""
     names = list(results)
-    cols = 2
     rows = (len(names) + cols - 1) // cols
     sns.set_theme(style="white")
     fig, axes = plt.subplots(rows, cols, figsize=(6.2 * cols, 5.2 * rows))
@@ -304,16 +306,19 @@ def plot_confusion_matrices(
 
 
 def plot_predicted_label_distribution(
-    results: dict[str, dict], output_path: Path = BASELINE_PREDICTED_DIST_PATH
+    results: dict[str, dict],
+    output_path: Path = BASELINE_PREDICTED_DIST_PATH,
+    split_name: str = "Validation (2024)",
+    colors: list[str] | None = None,
 ) -> Path:
     """Counts of each class predicted by each model, next to the true label counts."""
     names = list(results)
     labels = results[names[0]]["labels"]
     series = [("Actual (true labels)", [results[names[0]]["true_counts"][l] for l in labels], "#333333")]
-    for n, color in zip(names, _MODEL_COLORS):
+    for n, color in zip(names, colors or _MODEL_COLORS):
         series.append((n, [results[n]["predicted_counts"][l] for l in labels], color))
     sns.set_theme(style="whitegrid")
-    fig, ax = plt.subplots(figsize=(11, 6))
+    fig, ax = plt.subplots(figsize=(11 if len(series) <= 5 else 14, 6))
     width = 0.8 / len(series)
     for i, (name, counts, color) in enumerate(series):
         xs = [j + (i - (len(series) - 1) / 2) * width for j in range(len(labels))]
@@ -323,8 +328,8 @@ def plot_predicted_label_distribution(
     ax.set_xticks(range(len(labels)))
     ax.set_xticklabels(labels)
     ax.set_xlabel("Class (true label for 'Actual', predicted label for models)")
-    ax.set_ylabel("Number of validation player-weeks")
-    ax.set_title("Label distribution by predicted class, Validation (2024)")
+    ax.set_ylabel(f"Number of {split_name.split(' ')[0].lower()} player-weeks")
+    ax.set_title(f"Label distribution by predicted class, {split_name}")
     ax.legend(fontsize=8)
     ax.margins(y=0.12)
     return _save(fig, output_path)
@@ -417,7 +422,11 @@ def plot_comparison_bars(
     return _save(fig, output_path)
 
 
-def plot_per_class_f1_comparison(results: dict[str, dict], output_path: Path = NEURAL_PER_CLASS_F1_PATH) -> Path:
+def plot_per_class_f1_comparison(
+    results: dict[str, dict],
+    output_path: Path = NEURAL_PER_CLASS_F1_PATH,
+    title: str = "Per-class F1 on validation (2024), traditional vs neural models",
+) -> Path:
     """Grouped bars of per-class F1 for every model (classes on the x-axis)."""
     names = list(results)
     labels = results[names[0]]["labels"]
@@ -434,7 +443,113 @@ def plot_per_class_f1_comparison(results: dict[str, dict], output_path: Path = N
     ax.set_xticklabels(labels)
     ax.set_xlabel("Class")
     ax.set_ylabel("F1 score")
-    ax.set_title("Per-class F1 on validation (2024), traditional vs neural models")
+    ax.set_title(title)
     ax.legend(fontsize=8, ncol=2)
     ax.margins(y=0.12)
+    return _save(fig, output_path)
+
+
+# ---------------------------------------------------------------------------
+# Phase 5: final holdout (2025 test) graphs - drawn from the saved test predictions only
+# ---------------------------------------------------------------------------
+
+FINAL_TEST_MACRO_F1_PATH = GRAPHS_DIR / "final_test_macro_f1.png"
+FINAL_TEST_ACCURACY_PATH = GRAPHS_DIR / "final_test_accuracy.png"
+FINAL_TEST_VALIDATION_VS_TEST_PATH = GRAPHS_DIR / "final_test_validation_vs_test_macro_f1.png"
+FINAL_TEST_CONFUSION_PATH = GRAPHS_DIR / "final_test_confusion_matrices.png"
+FINAL_TEST_PER_CLASS_F1_PATH = GRAPHS_DIR / "final_test_per_class_f1.png"
+FINAL_TEST_INCREASING_PR_PATH = GRAPHS_DIR / "final_test_increasing_precision_recall.png"
+FINAL_TEST_PREDICTION_DIST_PATH = GRAPHS_DIR / "final_test_prediction_distribution.png"
+
+FINAL_COLORS = _NN_COLORS  # one fixed colour per model, in the order of the 7 frozen models
+
+
+def _yerr(values: list[float], ci: list[tuple[float, float]] | None):
+    if not ci:
+        return None
+    lo = [max(v - c[0], 0.0) for v, c in zip(values, ci)]
+    hi = [max(c[1] - v, 0.0) for v, c in zip(values, ci)]
+    return [lo, hi]
+
+
+def plot_final_metric_bars(
+    results: dict[str, dict],
+    metric: str,
+    ylabel: str,
+    title: str,
+    output_path: Path,
+    ci: dict[str, tuple[float, float]] | None = None,
+) -> Path:
+    """One bar per model for ``metric``; optional (low, high) intervals drawn as error bars."""
+    names = list(results)
+    values = [results[n][metric] for n in names]
+    sns.set_theme(style="whitegrid")
+    fig, ax = plt.subplots(figsize=(13, 6))
+    bars = ax.bar(range(len(names)), values, color=FINAL_COLORS[: len(names)],
+                  yerr=_yerr(values, [ci[n] for n in names] if ci else None), capsize=4, error_kw={"linewidth": 1.1})
+    top = max([c[1] for c in ci.values()] if ci else values)
+    for bar, v, n in zip(bars, values, names):
+        y_label = (ci[n][1] if ci else v) + 0.008  # above the interval cap
+        ax.text(bar.get_x() + bar.get_width() / 2, y_label, f"{v:.3f}", ha="center", va="bottom", fontsize=9)
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels([n.replace(" (", "\n(") for n in names], fontsize=8)
+    ax.set_xlabel("Model")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.set_ylim(0, min(1.0, top * 1.15 + 0.03))
+    return _save(fig, output_path)
+
+
+def plot_final_validation_vs_test(
+    val: dict[str, float],
+    test: dict[str, float],
+    val_ci: dict[str, tuple[float, float]] | None = None,
+    test_ci: dict[str, tuple[float, float]] | None = None,
+    output_path: Path = FINAL_TEST_VALIDATION_VS_TEST_PATH,
+) -> Path:
+    """Grouped bars of macro F1: 2024 validation next to 2025 test for every model."""
+    names = list(test)
+    v = [val[n] for n in names]
+    t = [test[n] for n in names]
+    x = np.arange(len(names))
+    w = 0.38
+    sns.set_theme(style="whitegrid")
+    fig, ax = plt.subplots(figsize=(13, 6))
+    b1 = ax.bar(x - w / 2, v, w, label="Validation 2024", color="#7fa8d1",
+                yerr=_yerr(v, [val_ci[n] for n in names] if val_ci else None), capsize=3)
+    b2 = ax.bar(x + w / 2, t, w, label="Test 2025", color="#d1603d",
+                yerr=_yerr(t, [test_ci[n] for n in names] if test_ci else None), capsize=3)
+    for bars, vals, cis in ((b1, v, val_ci), (b2, t, test_ci)):
+        for bar, val_, n in zip(bars, vals, names):
+            y_label = (cis[n][1] if cis else val_) + 0.008  # above the interval cap
+            ax.text(bar.get_x() + bar.get_width() / 2, y_label, f"{val_:.3f}", ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels([n.replace(" (", "\n(") for n in names], fontsize=8)
+    ax.set_xlabel("Model")
+    ax.set_ylabel("Macro F1")
+    ax.set_title("Macro F1: 2024 validation vs 2025 test (frozen models; bars = player-clustered 95% bootstrap intervals)")
+    ax.legend()
+    ax.set_ylim(0, 0.62)
+    return _save(fig, output_path)
+
+
+def plot_increasing_precision_recall(results: dict[str, dict], output_path: Path = FINAL_TEST_INCREASING_PR_PATH) -> Path:
+    """Precision, recall and F1 of the Increasing class for every model."""
+    names = list(results)
+    x = np.arange(len(names))
+    w = 0.27
+    sns.set_theme(style="whitegrid")
+    fig, ax = plt.subplots(figsize=(13, 6))
+    for i, (key, label, color) in enumerate((("precision", "Precision", "#4c72b0"), ("recall", "Recall", "#dd8452"), ("f1", "F1", "#55a868"))):
+        vals = [results[n]["per_class"]["Increasing"][key] for n in names]
+        bars = ax.bar(x + (i - 1) * w, vals, w, label=label, color=color)
+        for bar, v in zip(bars, vals):
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 0.008, f"{v:.2f}", ha="center", va="bottom", fontsize=7)
+    ax.set_xticks(x)
+    ax.set_xticklabels([n.replace(" (", "\n(") for n in names], fontsize=8)
+    ax.set_xlabel("Model")
+    ax.set_ylabel("Score")
+    ax.set_title("Increasing-role precision, recall and F1 on the 2025 test set")
+    ax.legend()
+    ax.set_ylim(0, max(0.6, ax.get_ylim()[1]))
     return _save(fig, output_path)

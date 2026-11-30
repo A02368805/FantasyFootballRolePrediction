@@ -410,6 +410,47 @@ def train_baselines(refresh: bool = False) -> int:
     return 0
 
 
+def _phase5_guard(action) -> int:
+    """Run a Phase 5 action and turn its expected failures into clear error messages."""
+    from src.final_evaluation import FinalEvaluationError
+
+    try:
+        action()
+    except FinalEvaluationError as exc:
+        print(f"[error] {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:  # DataLoadError and similar raw-data problems during the deep audit
+        if type(exc).__name__ in {"DataLoadError", "PolarsError", "ColumnNotFoundError"}:
+            print(f"[error] {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        raise
+    return 0
+
+
+def freeze_experiment_command() -> int:
+    """Verify and record the seven frozen models (SHA-256 manifest). Never opens the 2025 test files."""
+    from src.final_evaluation import freeze_experiment
+
+    def action():
+        manifest = freeze_experiment()
+        print(f"  Models frozen: {len(manifest['models'])}; git commit {manifest['git']['commit']} "
+              f"(dirty: {manifest['git']['dirty']}); test data opened: {manifest['test_data_opened_during_freeze']}")
+
+    return _phase5_guard(action)
+
+
+def evaluate_test_command() -> int:
+    """One-shot final evaluation of the seven frozen models on the 2025 holdout."""
+    from src.final_evaluation import evaluate_test, format_final_report
+
+    def action():
+        doc = evaluate_test()
+        print()
+        print(format_final_report(doc))
+
+    return _phase5_guard(action)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Fantasy Football Role Prediction")
     parser.add_argument(
@@ -434,6 +475,19 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Train and evaluate the three PyTorch networks (statistics MLP, text embedding classifier, "
         "combined two-branch network) on 2022-2023 / 2024 validation. Run --train-baselines first.",
+    )
+    parser.add_argument(
+        "--freeze-experiment",
+        action="store_true",
+        help="Phase 5: verify the seven saved models against their selected configurations and stored validation "
+        "metrics, and write results/final_experiment_manifest.json (SHA-256 of every artifact). "
+        "Does not open the 2025 test files.",
+    )
+    parser.add_argument(
+        "--evaluate-test",
+        action="store_true",
+        help="Phase 5: evaluate the seven FROZEN saved models once on the 2025 test set (no training, no tuning), "
+        "write results/final_test_*.json/csv and graphs, and print the full results.",
     )
     parser.add_argument(
         "--device",
@@ -475,6 +529,12 @@ def main(argv: list[str] | None = None) -> int:
         from src.neural_experiment import main_neural  # imported lazily: torch is only needed here
 
         status = main_neural(device=args.device, output_dir=args.output_dir) or status
+    if args.freeze_experiment:
+        ran = True
+        status = freeze_experiment_command() or status
+    if args.evaluate_test:
+        ran = True
+        status = evaluate_test_command() or status
     if not ran:
         parser.print_help()
     return status
