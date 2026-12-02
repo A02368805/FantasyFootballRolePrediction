@@ -1,7 +1,7 @@
 {
   "experiment": "Phase 5 final holdout evaluation: seven frozen models, 2025 test set, single inference pass",
   "test_set_used_for_selection_or_tuning": false,
-  "evaluated_at": "2026-11-23T22:20:18+00:00",
+  "evaluated_at": "2026-12-02T20:18:44+00:00",
   "evaluation_history": [
     {
       "evaluated_at": "2026-11-23T22:19:34+00:00",
@@ -10,6 +10,16 @@
     },
     {
       "evaluated_at": "2026-11-23T22:20:18+00:00",
+      "outcome": "reproduced_identical_predictions",
+      "labels_sha256_all_models": "869e572a420df88c5f48c8063dc1bb61f4f7a955ac6cf53af252df5b7b317601"
+    },
+    {
+      "evaluated_at": "2026-12-02T20:17:33+00:00",
+      "outcome": "reproduced_identical_predictions",
+      "labels_sha256_all_models": "869e572a420df88c5f48c8063dc1bb61f4f7a955ac6cf53af252df5b7b317601"
+    },
+    {
+      "evaluated_at": "2026-12-02T20:18:44+00:00",
       "outcome": "reproduced_identical_predictions",
       "labels_sha256_all_models": "869e572a420df88c5f48c8063dc1bb61f4f7a955ac6cf53af252df5b7b317601"
     }
@@ -158,13 +168,13 @@
   },
   "environment": {
     "python": "3.11.18",
-    "platform": "macOS-26.3-arm64-arm-64bit",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
     "machine": "arm64",
     "processor": "arm",
-    "cpu_brand": null,
+    "cpu_brand": "Apple M4",
     "cpu_count": 10,
-    "memory_bytes": null,
-    "mps_available_to_this_process": false,
+    "memory_bytes": 17179869184,
+    "mps_available_to_this_process": true,
     "mps_note": "Neural checkpoints were trained on MPS (see each model's device_trained_on). Final inference is CPU-only; this flag only says whether this process could see MPS (a sandboxed shell may not).",
     "torch_threads": 4,
     "libraries": {
