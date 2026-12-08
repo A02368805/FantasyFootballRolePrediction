@@ -1,0 +1,105 @@
+{
+  "model": "Text-only NN (embeddings)",
+  "kind": "text",
+  "checkpoint": "neural_text.pt",
+  "config": {
+    "emb_dim": 128,
+    "dropout": 0.2,
+    "stats_hidden": [
+      64,
+      32
+    ],
+    "text_hidden": 64,
+    "head_hidden": 32,
+    "batch_size": 64,
+    "weight_decay": 0.0001,
+    "max_epochs": 150,
+    "patience": 8,
+    "min_delta": 1e-05,
+    "max_len": 512,
+    "min_freq": 2,
+    "lr": 0.0003,
+    "class_weight": "balanced"
+  },
+  "seed": 42,
+  "best_epoch": 70,
+  "device_used": "mps",
+  "labels": [
+    "Decreasing",
+    "Stable",
+    "Increasing"
+  ],
+  "validation_metrics": {
+    "n": 2796,
+    "accuracy": 0.4356223175965665,
+    "macro_precision": 0.4052339317038613,
+    "macro_recall": 0.43383631102162523,
+    "macro_f1": 0.3683444786595289,
+    "per_class": {
+      "Decreasing": {
+        "precision": 0.22673964034401878,
+        "recall": 0.6621004566210046,
+        "f1": 0.337798485730926,
+        "support": 438
+      },
+      "Stable": {
+        "precision": 0.7818352059925093,
+        "recall": 0.4432059447983015,
+        "f1": 0.5657181571815718,
+        "support": 1884
+      },
+      "Increasing": {
+        "precision": 0.2071269487750557,
+        "recall": 0.1962025316455696,
+        "f1": 0.20151679306608883,
+        "support": 474
+      }
+    },
+    "labels": [
+      "Decreasing",
+      "Stable",
+      "Increasing"
+    ],
+    "confusion_matrix": [
+      [
+        290,
+        83,
+        65
+      ],
+      [
+        758,
+        835,
+        291
+      ],
+      [
+        231,
+        150,
+        93
+      ]
+    ],
+    "true_counts": {
+      "Decreasing": 438,
+      "Stable": 1884,
+      "Increasing": 474
+    },
+    "predicted_counts": {
+      "Decreasing": 1279,
+      "Stable": 1068,
+      "Increasing": 449
+    }
+  },
+  "vocab_size": 367,
+  "feature_columns": [
+    "carries",
+    "targets",
+    "opportunities",
+    "target_share",
+    "avg3_opportunities",
+    "avg3_carries",
+    "avg3_targets",
+    "avg3_receptions",
+    "avg3_rushing_yards",
+    "avg3_receiving_yards",
+    "avg3_fantasy_points_ppr"
+  ]
+}

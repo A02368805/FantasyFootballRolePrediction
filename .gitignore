@@ -13,27 +13,28 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Data (large / re-downloadable). Folder placeholders are kept via .gitkeep.
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-
-# Trained models and large generated artifacts
-models/*
-!models/.gitkeep
-*.joblib
-*.pkl
-*.pt
-*.pth
-*.parquet
-*.csv
-# Final holdout predictions are a small, reviewable deliverable
-!results/final_test_predictions.csv
-
-# Generated results (graphs are small PNGs and are intentionally NOT ignored)
-
 # OS / editor
 .DS_Store
 .vscode/
 .idea/
+
+# ---------------------------------------------------------------------------
+# What IS committed on purpose (all small; the largest file is ~1.5 MB, the whole
+# data/ + models/ + results/ payload is ~13 MB, far below GitHub's 100 MB/file limit)
+#
+#   data/raw/*.parquet        cached nflverse downloads (the exact inputs of the frozen experiment;
+#                             nflverse may revise historical data, so they are kept for reproducibility)
+#   data/processed/           train/validation/test splits, text windows, preparation report
+#   models/                   the seven FROZEN model artifacts (*.joblib, *.pt) + *_meta.json
+#   results/                  JSON results, frozen manifest, final test predictions, graphs
+#   case_study/               example-prediction script, CSV and figure
+#
+# Do NOT retrain inside this checkout: it would overwrite the frozen artifacts and invalidate
+# results/final_experiment_manifest.json. See README.md ("Train from scratch").
+# ---------------------------------------------------------------------------
+
+# Scratch / verification output (safe to create; never part of the submission)
+*.log
+scratch/
+ffrp_scratch/
+ffrp_verify*/

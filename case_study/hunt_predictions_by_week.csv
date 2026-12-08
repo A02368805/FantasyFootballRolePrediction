@@ -1,0 +1,15 @@
+week,opportunities,avg3_opportunities,role_threshold,next_game_week,next_game_opportunities,role_label,Stats LR pred,Stats LR conf,Stats LR correct,Text LR pred,Text LR conf,Text LR correct,Combined LR pred,Combined LR conf,Combined LR correct,Stats MLP pred,Stats MLP conf,Stats MLP correct,Text NN pred,Text NN conf,Text NN correct,Combined NN pred,Combined NN conf,Combined NN correct
+3,11,9.333333333333334,3.0,4,14,Increasing,Increasing,0.419,true,Decreasing,0.361,false,Increasing,0.427,true,Increasing,0.477,true,Decreasing,0.425,false,Decreasing,0.425,false
+4,14,11.333333333333334,3.4,5,8,Stable,Increasing,0.426,false,Decreasing,0.365,false,Increasing,0.433,false,Increasing,0.486,false,Decreasing,0.427,false,Increasing,0.436,false
+5,8,11.0,3.3,6,7,Decreasing,Increasing,0.383,false,Decreasing,0.366,true,Increasing,0.404,false,Decreasing,0.469,true,Decreasing,0.451,true,Decreasing,0.49,true
+6,7,9.666666666666666,3.0,7,4,Decreasing,Increasing,0.392,false,Increasing,0.371,false,Increasing,0.417,false,Decreasing,0.465,true,Decreasing,0.45,true,Decreasing,0.495,true
+7,4,6.333333333333333,3.0,8,10,Increasing,Increasing,0.427,true,Increasing,0.368,true,Increasing,0.446,true,Decreasing,0.482,false,Increasing,0.421,true,Decreasing,0.515,false
+8,10,7.0,3.0,9,13,Increasing,Increasing,0.483,true,Increasing,0.365,true,Increasing,0.476,true,Increasing,0.496,true,Increasing,0.417,true,Increasing,0.45,true
+9,13,9.0,3.0,11,15,Increasing,Increasing,0.496,true,Increasing,0.367,true,Increasing,0.483,true,Increasing,0.522,true,Decreasing,0.458,false,Increasing,0.471,true
+11,15,12.666666666666666,3.8,12,33,Increasing,Increasing,0.441,true,Increasing,0.363,true,Increasing,0.429,true,Increasing,0.43,true,Decreasing,0.496,false,Increasing,0.44,true
+12,33,20.333333333333332,6.1,13,16,Stable,Increasing,0.479,false,Decreasing,0.382,false,Increasing,0.428,false,Increasing,0.424,false,Decreasing,0.474,false,Decreasing,0.4,false
+13,16,21.333333333333332,6.3999999999999995,14,13,Decreasing,Decreasing,0.653,true,Decreasing,0.386,true,Decreasing,0.576,true,Decreasing,0.488,true,Decreasing,0.464,true,Decreasing,0.488,true
+14,13,20.666666666666668,6.2,15,8,Decreasing,Decreasing,0.666,true,Decreasing,0.385,true,Decreasing,0.566,true,Decreasing,0.517,true,Decreasing,0.466,true,Decreasing,0.527,true
+15,8,12.333333333333334,3.7,16,3,Decreasing,Decreasing,0.425,true,Decreasing,0.372,true,Decreasing,0.375,true,Decreasing,0.507,true,Decreasing,0.453,true,Decreasing,0.532,true
+16,3,8.0,3.0,17,7,Stable,Stable,0.388,true,Decreasing,0.362,false,Increasing,0.366,false,Decreasing,0.567,false,Decreasing,0.49,false,Decreasing,0.603,false
+17,7,6.0,3.0,18,9,Increasing,Increasing,0.42,true,Decreasing,0.362,false,Increasing,0.433,true,Increasing,0.442,true,Decreasing,0.458,false,Decreasing,0.467,false

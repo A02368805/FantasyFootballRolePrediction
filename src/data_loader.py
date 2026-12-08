@@ -87,7 +87,14 @@ def load_weekly_player_stats(
 
 
 def load_2024_weekly_player_stats(**kwargs) -> pl.DataFrame:
-    """Convenience wrapper: 2024 weekly player stats."""
+    """Convenience wrapper for the ``--check-data`` smoke test: 2024 weekly player stats.
+
+    By default it does NOT write ``data/raw/player_stats_week_2024.parquet``. That file is the
+    per-season cache used by the frozen experiment (``load_historical_player_stats``), and a
+    fresh download could silently replace it with a revised nflverse version. Pass
+    ``save_raw=True`` explicitly to opt in.
+    """
+    kwargs.setdefault("save_raw", False)
     return load_weekly_player_stats([2024], **kwargs)
 
 

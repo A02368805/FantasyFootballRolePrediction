@@ -1,7 +1,7 @@
 {
   "experiment": "Phase 5 final holdout evaluation: seven frozen models, 2025 test set, single inference pass",
   "test_set_used_for_selection_or_tuning": false,
-  "evaluated_at": "2026-12-02T20:18:44+00:00",
+  "evaluated_at": "2026-12-07T23:45:49+00:00",
   "evaluation_history": [
     {
       "evaluated_at": "2026-11-23T22:19:34+00:00",
@@ -20,6 +20,11 @@
     },
     {
       "evaluated_at": "2026-12-02T20:18:44+00:00",
+      "outcome": "reproduced_identical_predictions",
+      "labels_sha256_all_models": "869e572a420df88c5f48c8063dc1bb61f4f7a955ac6cf53af252df5b7b317601"
+    },
+    {
+      "evaluated_at": "2026-12-07T23:45:49+00:00",
       "outcome": "reproduced_identical_predictions",
       "labels_sha256_all_models": "869e572a420df88c5f48c8063dc1bb61f4f7a955ac6cf53af252df5b7b317601"
     }
@@ -2072,7 +2077,7 @@
       "python main.py --freeze-experiment",
       "python main.py --evaluate-test"
     ],
-    "git_ignored_note": "models/*, *.joblib, *.pt, *.parquet are git-ignored; regenerate them with the commands above or copy the files, then compare their SHA-256 values against results/final_experiment_manifest.json."
+    "git_ignored_note": "The frozen model files, processed data and raw data cache are committed to the repository (see README.md). Never regenerate them in the same checkout: compare their SHA-256 values against results/final_experiment_manifest.json; to train new models, use a separate clone."
   },
   "outputs": {
     "results": "results/final_test_results.json",

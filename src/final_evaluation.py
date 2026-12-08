@@ -194,7 +194,10 @@ COMPARISONS: list[tuple[str, str, str]] = [
     ("Combined NN vs Statistics-only MLP", "neural_combined", "neural_stats"),
 ]
 
-# What the future live demo needs, relative to the project root.
+# Files needed to load the frozen models and run inference WITHOUT retraining, relative to the
+# project root. (The key name ``live_demo_artifacts`` is kept because it is already written into
+# the frozen manifest/results JSON files; it is simply the "inference-only" file list. There is
+# no live demo in this project.)
 LIVE_DEMO_ARTIFACTS = {
     "required_models": [
         "models/baseline_dummy.joblib",
@@ -243,8 +246,9 @@ LIVE_DEMO_ARTIFACTS = {
         "python main.py --evaluate-test",
     ],
     "git_ignored_note": (
-        "models/*, *.joblib, *.pt, *.parquet are git-ignored; regenerate them with the commands above "
-        "or copy the files, then compare their SHA-256 values against results/final_experiment_manifest.json."
+        "The frozen model files, processed data and raw data cache are committed to the repository "
+        "(see README.md). Never regenerate them in the same checkout: compare their SHA-256 values "
+        "against results/final_experiment_manifest.json; to train new models, use a separate clone."
     ),
 }
 
@@ -357,7 +361,7 @@ class FrozenModel:
 
 
 def load_frozen_models(paths: FinalPaths | None = None) -> dict[str, FrozenModel]:
-    """Load the seven saved models read-only. This is all a live demo needs to run inference."""
+    """Load the seven saved models read-only (inference only; nothing is fitted or modified)."""
     paths = paths or FinalPaths()
     missing = [str(s.artifact(paths)) for s in FROZEN_MODELS if not s.artifact(paths).exists()]
     if missing:
@@ -371,7 +375,12 @@ def load_frozen_models(paths: FinalPaths | None = None) -> dict[str, FrozenModel
 
 
 def _missing_message(missing_models=(), missing_data=(), missing_results=()) -> str:
-    lines = ["Required Phase 1-4 artifacts are missing."]
+    lines = [
+        "Required Phase 1-4 artifacts are missing.",
+        "  If you cloned the submission repository, these files are part of it (models/, data/raw/, "
+        "data/processed/, results/): make sure the clone is complete (`git status`, `git pull`).",
+        "  If you are deliberately rebuilding from scratch (in a separate clone), regenerate them:",
+    ]
     if missing_data:
         lines.append("  Processed data: run `python main.py --prepare-data` (stats splits) and "
                      "`python main.py --train-baselines` (text windows).")

@@ -1,0 +1,16 @@
+# Default: normal text with LF line endings on every platform.
+# (Later, more specific lines below override this one.)
+* text=auto eol=lf
+
+# The frozen experiment is verified by SHA-256 of the committed files. Git must never
+# rewrite their bytes (for example CRLF conversion on Windows), so every artifact that is
+# hashed or loaded as binary is marked explicitly.
+*.parquet binary
+*.joblib  binary
+*.pt      binary
+*.png     binary
+
+# Hashed JSON/CSV results (baseline_results.json and neural_results.json are in the manifest)
+results/*.json -text
+results/*.csv  -text
+models/*.json  -text

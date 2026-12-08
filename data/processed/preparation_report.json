@@ -1,0 +1,77 @@
+{
+  "counts": {
+    "raw_rows": 75879,
+    "removed_non_regular_season": 3422,
+    "removed_non_rb_wr_te": 51571,
+    "removed_invalid_required_values": 0,
+    "optional_values_set_to_null_invalid": 0,
+    "kept_rows_with_missing_optional_values": 0,
+    "removed_duplicate_player_games": 0,
+    "removed_duplicate_player_weeks": 0,
+    "cleaned_rows": 20886,
+    "removed_not_on_schedule": 0,
+    "placed_on_schedule_rows": 20886,
+    "excluded_insufficient_games_history": 3966,
+    "excluded_gap_or_team_change_history": 3463,
+    "model_ready_rows": 13457,
+    "model_ready_unlabeled_season_end": 845,
+    "model_ready_unlabeled_no_next_game_stats": 1430,
+    "labeled_rows": 11182
+  },
+  "split_seasons": {
+    "train": [
+      2022,
+      2023
+    ],
+    "validation": [
+      2024
+    ],
+    "test": [
+      2025
+    ]
+  },
+  "feature_columns": [
+    "carries",
+    "targets",
+    "opportunities",
+    "target_share",
+    "avg3_opportunities",
+    "avg3_carries",
+    "avg3_targets",
+    "avg3_receptions",
+    "avg3_rushing_yards",
+    "avg3_receiving_yards",
+    "avg3_fantasy_points_ppr"
+  ],
+  "audit_columns_never_model_inputs": [
+    "next_game_id",
+    "next_game_week",
+    "next_game_opportunities",
+    "role_change",
+    "role_threshold",
+    "label_missing_reason"
+  ],
+  "leakage_check": {
+    "checks_run": 12,
+    "rows_compared": 31390,
+    "cutoff_weeks": [
+      5,
+      9,
+      13
+    ],
+    "feature_columns": [
+      "carries",
+      "targets",
+      "opportunities",
+      "target_share",
+      "avg3_opportunities",
+      "avg3_carries",
+      "avg3_targets",
+      "avg3_receptions",
+      "avg3_rushing_yards",
+      "avg3_receiving_yards",
+      "avg3_fantasy_points_ppr"
+    ],
+    "feature_columns_disjoint_from_audit_label_metadata": true
+  }
+}

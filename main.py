@@ -1,11 +1,17 @@
 """Entry point for the Fantasy Football Role Prediction project.
 
-Commands:
+Commands (see README.md for the full workflow):
 
-    python main.py --check-data      # real-data smoke test (2024 targets chart)
-    python main.py --prepare-data    # 2022-2025 data prep, features, labels, splits
-    python main.py --prepare-data --refresh-data   # ignore the Parquet cache
-    python main.py --train-baselines # NLP text features + 4 baseline models (train 2022-23, validate 2024)
+    # Reproduce the ORIGINAL frozen experiment (reads the committed models; never retrains)
+    python main.py --freeze-experiment   # verify the 7 frozen model files against the SHA-256 manifest
+    python main.py --evaluate-test       # re-score the 7 frozen models on the 2025 test season
+
+    # Re-create the pipeline from scratch (use a SEPARATE clone; see README "Train from scratch")
+    python main.py --prepare-data        # 2022-2025 data prep, features, labels, splits
+    python main.py --train-baselines     # NLP text features + 4 baseline models (train 2022-23, validate 2024)
+    python main.py --train-neural        # 3 PyTorch networks (--device cpu, --output-dir DIR are supported)
+
+    python main.py --check-data          # optional real-data smoke test (2024 targets chart; needs internet)
 """
 
 from __future__ import annotations
@@ -84,6 +90,8 @@ def check_data() -> int:
     """Download 2024 weekly stats, print a summary, and save the chart."""
     print("Downloading 2024 weekly NFL player statistics via nflreadpy...")
     try:
+        # Does not write to data/raw (see load_2024_weekly_player_stats): that cache holds the
+        # frozen experiment's inputs and must not be silently replaced by a fresh download.
         df = load_2024_weekly_player_stats()
     except DataLoadError as exc:
         print(f"[error] {exc}", file=sys.stderr)
@@ -510,9 +518,49 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+FROZEN_MANIFEST_PATH = RESULTS_DIR / "final_experiment_manifest.json"
+
+
+def frozen_overwrite_error(args: argparse.Namespace, manifest_path: Path | None = None) -> str | None:
+    """Message if the requested commands would overwrite the frozen experiment, else ``None``.
+
+    ``--prepare-data``, ``--train-baselines`` and ``--train-neural`` (without ``--output-dir``)
+    rewrite ``data/processed/``, ``models/`` and ``results/*_results.json``, which are the files
+    whose SHA-256 values are recorded in ``results/final_experiment_manifest.json``. Once that
+    manifest exists they are refused, so a from-scratch run can never silently invalidate the
+    frozen experiment. The check is deliberately not bypassable by a flag: use a separate clone.
+    """
+    manifest = FROZEN_MANIFEST_PATH if manifest_path is None else manifest_path
+    if not manifest.exists():
+        return None
+    blocked = []
+    if args.prepare_data:
+        blocked.append("--prepare-data")
+    if args.train_baselines:
+        blocked.append("--train-baselines")
+    if args.train_neural and args.output_dir is None:
+        blocked.append("--train-neural (without --output-dir)")
+    if not blocked:
+        return None
+    return (
+        f"Refusing to run {', '.join(blocked)}: it would overwrite the FROZEN experiment "
+        f"(data/processed/, models/, results/*.json) recorded in {manifest.name}.\n"
+        "  - To verify the original results, use:  python main.py --freeze-experiment  and  "
+        "python main.py --evaluate-test   (no retraining).\n"
+        "  - To train new models from scratch, do it in a SEPARATE clone/copy of the repository "
+        "(never in this checkout) and follow README.md, section \"Train from scratch\".\n"
+        "  - For a CPU cross-check of the neural networks in this checkout, use:  "
+        "python main.py --train-neural --device cpu --output-dir /some/scratch/dir"
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    problem = frozen_overwrite_error(args)
+    if problem:
+        print(f"[error] {problem}", file=sys.stderr)
+        return 2
     status = 0
     ran = False
     if args.check_data:
